@@ -1,5 +1,21 @@
-# AI Business Analytics System
+<!-- readme-refresh 2026-11 -->
+<div align="center">
 
+# 📊 AI Business Analytics
+
+**Upload a dataset, get an automated ML analysis and executive report**
+
+<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="pandas" /> <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="scikit-learn" /> <img src="https://img.shields.io/badge/SHAP-0B1628?style=for-the-badge" alt="SHAP" /> <img src="https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini" />
+
+</div>
+
+## ✨ Highlights
+
+- Cleaning, EDA and feature engineering
+- Automatic model training with SHAP explanations
+- AI-written executive summary in an HTML and PDF report
+
+<!-- body -->
 Upload a business dataset (CSV/XLSX) and get an automated ML analysis: data
 cleaning, EDA, model training, SHAP explainability, business insights, and an
 AI-written executive summary — packaged into an HTML and PDF report.
@@ -81,3 +97,7 @@ cases).
 5. **Explain** (`core/xai/shap_explainer.py`) — SHAP global/local feature importance
 6. **Insights** (`core/insights/generator.py`) — trend, anomaly, and segment detection
 7. **Report** (`reporting/report_builder.py`) — assembles everything plus an LLM-generated executive summary (`llm/`), rendered to HTML/PDF (`reporting/`)
+
+---
+
+<div align="center"><sub>Built by <a href="https://github.com/Mokshitsharma">Mokshit Sharma</a> · <a href="https://mokshitsharma27.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/mokshit-sharma-75b5ab305">LinkedIn</a></sub></div>
