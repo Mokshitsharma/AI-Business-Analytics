@@ -9,6 +9,18 @@
 
 </div>
 
+## Problem statement
+
+Small businesses collect data in spreadsheets but rarely have a data scientist. Turning a CSV into a cleaned
+dataset, a trained model, an explanation of what drives the outcome and a report for managers takes days of
+specialist work.
+
+## Solution
+
+Upload a CSV or Excel file and pick the column to predict. The pipeline cleans the data, explores it, trains a
+model, explains it with SHAP, finds trends and anomalies, and writes an executive summary with Gemini, all
+packed into an HTML and PDF report. It runs from the command line or as a FastAPI web app with background jobs.
+
 ## ✨ Highlights
 
 - Cleaning, EDA and feature engineering
@@ -98,6 +110,25 @@ cases).
 6. **Insights** (`core/insights/generator.py`) — trend, anomaly, and segment detection
 7. **Report** (`reporting/report_builder.py`) — assembles everything plus an LLM-generated executive summary (`llm/`), rendered to HTML/PDF (`reporting/`)
 
+## Tech stack
+
+Python, pandas, NumPy, scikit-learn, SHAP, FastAPI, Uvicorn, Jinja2, ReportLab, Google Gemini, PyJWT,
+Streamlit (legacy UI).
+
+## Results
+
+- One upload produces a full report (`report.html` and `report.pdf`) with model scores, SHAP feature
+  importance and business insights.
+- If the Gemini call fails, the summary falls back to structured text instead of failing the job.
+
+## Limitations and future work
+
+- Random Forest is the only model family; add gradient boosting and model comparison.
+- Job state lives in process memory; a queue (Redis) is needed for several workers.
+
+
 ---
 
 <div align="center"><sub>Built by <a href="https://github.com/Mokshitsharma">Mokshit Sharma</a> · <a href="https://mokshitsharma27.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/mokshit-sharma-75b5ab305">LinkedIn</a></sub></div>
+
+<!-- 8-layer -->
