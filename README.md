@@ -9,6 +9,12 @@
 
 </div>
 
+<!-- headline -->
+- One upload gives a trained model, SHAP drivers, business insights and an HTML + PDF report
+
+[**Research notes**](docs/RESEARCH_NOTES.md)
+<!-- /headline -->
+
 ## Problem statement
 
 Small businesses collect data in spreadsheets but rarely have a data scientist. Turning a CSV into a cleaned
@@ -120,12 +126,6 @@ Streamlit (legacy UI).
 - One upload produces a full report (`report.html` and `report.pdf`) with model scores, SHAP feature
   importance and business insights.
 - If the Gemini call fails, the summary falls back to structured text instead of failing the job.
-
-## Limitations and future work
-
-- Random Forest is the only model family; add gradient boosting and model comparison.
-- Job state lives in process memory; a queue (Redis) is needed for several workers.
-
 
 ---
 
