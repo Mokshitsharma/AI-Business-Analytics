@@ -28,6 +28,7 @@
 {{ row("F1 (weighted)", m.f1_score) }}
 {{ row("R²", m.r2_score) }}
 {{ row("Typical error (RMSE)", m.rmse) }}
+{{ row("Half of the errors are smaller than", m.median_error) }}
 {{ row("Typical error when always guessing the average", m.baseline_rmse) }}
 {{ row("Rows used for the test", m.test_rows) }}
 </table>

@@ -67,7 +67,7 @@ def check_row_limit(df: pd.DataFrame, plan: str) -> None:
         raise HTTPException(
             status_code=403,
             detail={
-                "error": "Row limit exceeded",
+                "error": f"The file has {row_count:,} rows, and the '{plan}' plan allows {limits['max_rows']:,}. Upload a part of it, for example one year.",
                 "limit": limits["max_rows"],
                 "your_rows": row_count,
                 "upgrade_to": upgrade_to,

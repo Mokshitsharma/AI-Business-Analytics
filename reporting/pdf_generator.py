@@ -8,7 +8,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
 
 LABELS = {
     "best_model": "Best model", "accuracy": "Accuracy", "baseline_accuracy": "Accuracy when always guessing the most common answer",
-    "f1_score": "F1 (weighted)", "roc_auc": "ROC-AUC", "r2_score": "R²", "rmse": "Typical error (RMSE)",
+    "f1_score": "F1 (weighted)", "roc_auc": "ROC-AUC", "r2_score": "R²", "rmse": "Typical error (RMSE)", "median_error": "Half of the errors are smaller than",
     "baseline_rmse": "Typical error when always guessing the average", "test_rows": "Rows used for the test",
 }
 

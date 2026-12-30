@@ -4,12 +4,14 @@ import pytest
 
 from core.features.engineer import FeatureEngineer
 from core.insights.generator import InsightGenerator
+from core.models import trainer
 from core.models.trainer import ModelTrainer, detect_task
 from core.pipeline import Pipeline
 from core.preprocessing.cleaner import DataCleaner
 from llm.summarizer import LLMSummarizer
 from reporting.html_generator import HTMLReportGenerator
 from reporting.pdf_generator import PDFReportGenerator
+from utils.file_handler import load_dataset
 
 
 def test_cleaning_reports_the_raw_data_and_never_guesses_the_target(shop):
@@ -90,3 +92,26 @@ def test_reports_survive_strange_text(shop, tmp_path):
     assert "<b>₹" not in html and "&lt;b&gt;₹ channel" in html
     assert ".container" in html  # styles are inside the file
     assert open(PDFReportGenerator().generate(report, str(tmp_path / "r.pdf")), "rb").read(4) == b"%PDF"
+
+
+def test_every_excel_sheet_with_the_same_columns_is_read(shop, tmp_path):
+    path = str(tmp_path / "years.xlsx")
+    with pd.ExcelWriter(path) as book:
+        shop.head(150).to_excel(book, sheet_name="2024", index=False)
+        shop.tail(250).to_excel(book, sheet_name="2025", index=False)
+        pd.DataFrame({"note": ["checked"]}).to_excel(book, sheet_name="notes", index=False)
+    df = load_dataset(path)
+    assert df["order_no"].tolist() == shop["order_no"].tolist() and list(df.columns) == list(shop.columns)
+
+
+def test_trees_of_a_big_forest_stay_small_enough_to_explain(shop, monkeypatch):
+    monkeypatch.setattr(trainer, "TREE_ROWS", 100)
+    monkeypatch.setitem(trainer.MODELS, "regression", {"Random forest": trainer.MODELS["regression"]["Random forest"]})
+    model = ModelTrainer().train(shop[["visits", "noise"]], shop["amount"])["model"]["model"]
+    assert model.max_samples == 100 and all(tree.tree_.weighted_n_node_samples[0] == 100 for tree in model.estimators_)
+
+
+def test_one_huge_miss_does_not_hide_the_usual_error(shop):
+    shop.loc[::40, "amount"] = 50_000
+    m = ModelTrainer().train(shop[["visits", "noise"]], shop["amount"])["metrics"]
+    assert m["median_error"] < m["rmse"] / 2

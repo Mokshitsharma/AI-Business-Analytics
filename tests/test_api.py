@@ -95,3 +95,9 @@ def test_page_and_sample():
     assert "AI Business Analytics" in client.get("/").text
     assert client.get("/sample").text.startswith("customer_id,")
     assert all(client.get("/health").json()["pipeline_modules"].values())
+
+
+def test_row_limit_message_has_the_numbers(shop, monkeypatch):
+    monkeypatch.setitem(plan_guard.PLAN_LIMITS["pro"], "max_rows", 100)
+    error = finish(upload(shop, "amount").json()["job_id"])["error"]
+    assert "400 rows" in error and "allows 100" in error

@@ -11,6 +11,7 @@ from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import (
     accuracy_score,
     f1_score,
+    median_absolute_error,
     r2_score,
     roc_auc_score,
     root_mean_squared_error,
@@ -29,6 +30,7 @@ SEED = 42
 MIN_ROWS = 20
 MAX_CLASSES = 20
 CV_ROWS = 20_000  # enough to compare models; the winner is trained on every training row
+TREE_ROWS = 20_000  # each tree of a forest sees at most this many rows: explaining bigger trees with SHAP takes many minutes
 
 MODELS = {
     "classification": {
@@ -78,7 +80,10 @@ class ModelTrainer:
             pipeline = Pipeline([("prepare", FeatureEngineer.preprocessor(X)), ("model", make())])
             scores[name] = float(np.mean(cross_val_score(pipeline, X_cv, y_train[X_cv.index], cv=cv, scoring=scoring)))
         best = max(scores, key=scores.get)
-        model = Pipeline([("prepare", FeatureEngineer.preprocessor(X)), ("model", MODELS[task][best]())]).fit(X_train, y_train)
+        model = Pipeline([("prepare", FeatureEngineer.preprocessor(X)), ("model", MODELS[task][best]())])
+        if best == "Random forest" and len(X_train) > TREE_ROWS:
+            model.set_params(model__max_samples=TREE_ROWS)
+        model.fit(X_train, y_train)
         baseline = (DummyClassifier() if classes else DummyRegressor()).fit(X_train, y_train).predict(X_test)
         predicted = model.predict(X_test)
 
@@ -94,6 +99,7 @@ class ModelTrainer:
             metrics = {
                 "r2_score": r2_score(y_test, predicted),
                 "rmse": root_mean_squared_error(y_test, predicted),
+                "median_error": median_absolute_error(y_test, predicted),
                 "baseline_rmse": root_mean_squared_error(y_test, baseline),
             }
         metrics = {k: float(v) for k, v in metrics.items()} | {

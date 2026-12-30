@@ -542,7 +542,7 @@ async function loadReport(jobId) {
   if ("accuracy" in m) cells.push(["Accuracy", pct(m.accuracy)], ["Always guessing the most common", pct(m.baseline_accuracy)]);
   if ("roc_auc" in m) cells.push(["ROC-AUC", fmtNum(m.roc_auc)]);
   if ("f1_score" in m) cells.push(["F1 (weighted)", fmtNum(m.f1_score)]);
-  if ("r2_score" in m) cells.push(["R²", fmtNum(m.r2_score)], ["Typical error", fmtNum(m.rmse)], ["Always guessing the average", fmtNum(m.baseline_rmse)]);
+  if ("r2_score" in m) cells.push(["R²", fmtNum(m.r2_score)], ["Typical error", fmtNum(m.rmse)], ["Half of the errors are below", fmtNum(m.median_error)], ["Always guessing the average", fmtNum(m.baseline_rmse)]);
   $("metricGrid").innerHTML = cells.map(([k, v]) => `<div class="card metric"><div class="k">${k}</div><div class="v"${k === "Best model" ? ' style="font-size:16px;font-family:inherit"' : ""}>${v}</div></div>`).join("");
   $("modelNote").textContent = "Tested on " + m.test_rows + " rows the model had never seen. Cross-validation: " +
     Object.entries(m.models || {}).sort((a, b) => b[1] - a[1]).map(([n, v]) => n + " " + v.toFixed(3)).join(", ") + ".";

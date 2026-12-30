@@ -9,13 +9,22 @@ def load_dataset(path: str) -> pd.DataFrame:
     if extension == "csv":
         df = _read_csv(path)
     elif extension == "xlsx":
-        df = pd.read_excel(path)
+        df = _read_excel(path)
     elif extension == "json":
         df = pd.read_json(path)
     else:
         raise ValueError(f"Unsupported file format: .{extension}")
     df.columns = [str(c).strip() for c in df.columns]
     return df
+
+
+def _read_excel(path: str) -> pd.DataFrame:
+    """One table that is spread over sheets with the same columns (one per year, for example) is read as a whole."""
+    sheets = [sheet for sheet in pd.read_excel(path, sheet_name=None).values() if not sheet.empty]
+    if not sheets:
+        return pd.read_excel(path)
+    same = [sheet for sheet in sheets if list(sheet.columns) == list(sheets[0].columns)]
+    return pd.concat(same, ignore_index=True) if len(same) > 1 else sheets[0]
 
 
 def _read_csv(path: str) -> pd.DataFrame:
