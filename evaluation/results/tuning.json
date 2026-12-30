@@ -1,0 +1,111 @@
+{
+  "data_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "cleaning": [
+    {
+      "rule": "Required cell empty",
+      "action": "removed",
+      "rows": 0,
+      "value": 0.0
+    },
+    {
+      "rule": "Exact repeat of an earlier row",
+      "action": "removed",
+      "rows": 34335,
+      "value": 431716.87
+    },
+    {
+      "rule": "Price zero or negative",
+      "action": "removed",
+      "rows": 6019,
+      "value": -158676.14
+    },
+    {
+      "rule": "Not a product (postage, fees, manual entries)",
+      "action": "removed",
+      "rows": 5765,
+      "value": 86788.94
+    },
+    {
+      "rule": "Negative quantity without a cancellation invoice",
+      "action": "removed",
+      "rows": 0,
+      "value": 0.0
+    },
+    {
+      "rule": "Cancellation with a positive quantity",
+      "action": "removed",
+      "rows": 0,
+      "value": 0.0
+    },
+    {
+      "rule": "Cancellation",
+      "action": "kept, subtracted in the week it was issued",
+      "rows": 17914,
+      "value": -716425.97
+    },
+    {
+      "rule": "Customer ID missing",
+      "action": "kept, the sale is real and the ID is not used",
+      "rows": 227089,
+      "value": 2568806.36
+    }
+  ],
+  "first_week": "2009-12-07",
+  "weeks": 104,
+  "tuning_weeks": [
+    "2010-12-06",
+    "2011-09-05",
+    40
+  ],
+  "chosen": "seasonal weeks=4 strength=0.5 smooth=1",
+  "improvement": 0.2846860897662793,
+  "interval_half_width": 88656.65111002607,
+  "mae": {
+    "seasonal weeks=4 strength=0.5 smooth=1": 27083.674679627984,
+    "seasonal weeks=4 strength=0.75 smooth=1": 27718.066523317906,
+    "seasonal weeks=4 strength=1.0 smooth=3": 28877.148105787266,
+    "seasonal weeks=4 strength=0.25 smooth=1": 28932.24278057185,
+    "seasonal weeks=2 strength=1.0 smooth=3": 29031.98106021114,
+    "seasonal weeks=8 strength=0.5 smooth=1": 29119.940358372503,
+    "seasonal weeks=4 strength=0.75 smooth=3": 29154.330048141943,
+    "seasonal weeks=8 strength=0.75 smooth=1": 29157.720797306916,
+    "seasonal weeks=8 strength=1.0 smooth=3": 29178.843634874414,
+    "seasonal weeks=2 strength=0.75 smooth=1": 30130.71913396022,
+    "seasonal weeks=2 strength=0.5 smooth=1": 30581.27004664273,
+    "seasonal weeks=8 strength=0.75 smooth=3": 30691.520217131998,
+    "seasonal weeks=8 strength=0.25 smooth=1": 30896.5969126301,
+    "seasonal weeks=4 strength=0.5 smooth=3": 30902.390986697003,
+    "seasonal weeks=2 strength=0.75 smooth=3": 31113.858926348243,
+    "seasonal weeks=1 strength=0.5 smooth=1": 31179.06525665771,
+    "seasonal weeks=2 strength=1.0 smooth=1": 31559.53555123119,
+    "seasonal weeks=4 strength=1.0 smooth=1": 31819.96772730686,
+    "seasonal weeks=8 strength=1.0 smooth=1": 32126.632502658955,
+    "seasonal weeks=1 strength=0.25 smooth=1": 32501.824045599125,
+    "seasonal weeks=2 strength=0.25 smooth=1": 33182.1529807723,
+    "seasonal weeks=1 strength=0.75 smooth=3": 33407.765937882206,
+    "seasonal weeks=8 strength=0.5 smooth=3": 33432.21030166074,
+    "seasonal weeks=1 strength=0.75 smooth=1": 33750.689388646744,
+    "seasonal weeks=2 strength=0.5 smooth=3": 33846.74145653838,
+    "seasonal weeks=1 strength=0.5 smooth=3": 33932.2163238698,
+    "seasonal weeks=1 strength=1.0 smooth=3": 34047.661361744016,
+    "seasonal weeks=4 strength=0.25 smooth=3": 34075.19213432857,
+    "smoothing alpha=0.35": 35554.86485541456,
+    "seasonal weeks=1 strength=0.25 smooth=3": 35576.15389662647,
+    "smoothing alpha=0.5": 36488.75942833343,
+    "seasonal weeks=8 strength=0.25 smooth=3": 36729.792301138514,
+    "6-week average": 36874.07208333333,
+    "seasonal weeks=1 strength=1.0 smooth=1": 36903.21025453848,
+    "app model: Random forest": 36934.4357047192,
+    "smoothing alpha=0.2": 37129.431709041724,
+    "smoothing alpha=0.65": 37140.16391772635,
+    "seasonal weeks=2 strength=0.25 smooth=3": 37178.142779135575,
+    "smoothing alpha=0.8": 37479.566617944925,
+    "same as last week": 37862.642250000004,
+    "4-week average": 38022.69125,
+    "3-week average": 39918.41416666667,
+    "app model: Gradient boosting": 39938.1441544578,
+    "8-week average": 40684.6191875,
+    "2-week average": 41152.636375,
+    "app model: Linear regression": 60989.79449034172
+  }
+}
