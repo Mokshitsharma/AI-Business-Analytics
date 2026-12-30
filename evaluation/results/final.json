@@ -1,0 +1,48 @@
+{
+  "data_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "chosen": "seasonal weeks=4 strength=0.5 smooth=1",
+  "weeks": [
+    "2011-09-12",
+    "2011-11-28",
+    12
+  ],
+  "mae": {
+    "same as last week": 62100.17333333332,
+    "4-week average": 51301.28041666667,
+    "seasonal weeks=4 strength=0.5 smooth=1": 46993.33497531724
+  },
+  "target": 0.15,
+  "improvement": 0.24326563916218946,
+  "improvement_vs_4_week_average": 0.08397344873969015,
+  "passed": true,
+  "ci_vs_last_week": {
+    "mae": [
+      31014.269369091395,
+      65200.85974101685
+    ],
+    "baseline_mae": [
+      42678.79916666667,
+      86851.64749999996
+    ],
+    "improvement": [
+      0.08831633286932439,
+      0.35695616507835004
+    ]
+  },
+  "ci_vs_4_week_average": {
+    "mae": [
+      31014.269369091395,
+      65200.85974101685
+    ],
+    "baseline_mae": [
+      31181.278958333336,
+      71857.32854166666
+    ],
+    "improvement": [
+      -0.34980176627642123,
+      0.35711334413678475
+    ]
+  },
+  "weeks_better_than_last_week": 8,
+  "actual_inside_interval": 10
+}
