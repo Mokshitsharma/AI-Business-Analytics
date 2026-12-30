@@ -38,3 +38,6 @@ build/
 
 # private working notes
 brain/
+
+# real evaluation data: fetched by scripts/download_online_retail.py, never committed
+data/raw/
