@@ -97,7 +97,10 @@ def train_again(df: pd.DataFrame, target: str) -> dict:
     folds = KFold(5, shuffle=True, random_state=42)
     scores = {name: cross_val_score(model(make()), some, y_train[some.index], cv=folds, scoring="r2").mean() for name, make in learners.items()}
     best = max(scores, key=scores.get)
-    fitted = model(learners[best]()).fit(X_train, y_train)
+    learner = learners[best]()
+    if best == "Random forest" and len(X_train) > 20_000:
+        learner.set_params(max_samples=20_000)  # as the app does since the first check
+    fitted = model(learner).fit(X_train, y_train)
     error, guess = y_test - fitted.predict(X_test), y_test - y_train.mean()
 
     import shap
@@ -136,6 +139,8 @@ def main(number: str, target: str) -> None:
     compare("Typical error (RMSE)", cells["Typical error (RMSE)"], f3(again["rmse"]))
     compare("Typical error when always guessing the average", cells["Typical error when always guessing the average"], f3(again["guess"]))
     compare("Rows used for the test", cells["Rows used for the test"], again["test_rows"])
+    if (label := "Half of the errors are smaller than") in cells:  # added after the first check
+        compare(label, cells[label], f3(again["median"]))
     for name, score in again["scores"].items():
         compare(f"Cross-validation, {name}", cells[name], f3(score))
     drivers = again["drivers"]

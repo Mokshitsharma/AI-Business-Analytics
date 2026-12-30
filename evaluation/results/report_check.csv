@@ -1,0 +1,481 @@
+report_file,figure,report,recomputed,verdict,app
+"part 1, Quantity",Rows uploaded,355791,355791,ok,before
+"part 1, Quantity",Repeated rows removed,4177,4177,ok,before
+"part 1, Quantity",Rows left out because the target was empty,0,0,ok,before
+"part 1, Quantity",Empty cells,75769,75769,ok,before
+"part 1, Quantity",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,before
+"part 1, Quantity","unusual values, Quantity: count",16018,16018,ok,before
+"part 1, Quantity","unusual values, Quantity: rows",351614,351614,ok,before
+"part 1, Quantity","unusual values, Quantity: example is one of them",True,True,ok,before
+"part 1, Quantity","unusual values, Price: count",8984,8984,ok,before
+"part 1, Quantity","unusual values, Price: rows",351614,351614,ok,before
+"part 1, Quantity","unusual values, Price: example is one of them",True,True,ok,before
+"part 1, Quantity",Best model,Gradient boosting,Gradient boosting,ok,before
+"part 1, Quantity",R²,0.366,0.366,ok,before
+"part 1, Quantity",Typical error (RMSE),102.908,102.908,ok,before
+"part 1, Quantity",Typical error when always guessing the average,129.285,129.285,ok,before
+"part 1, Quantity",Rows used for the test,70323,70323,ok,before
+"part 1, Quantity","Cross-validation, Linear regression",0.081,0.081,ok,before
+"part 1, Quantity","Cross-validation, Random forest",-0.257,-0.257,ok,before
+"part 1, Quantity","Cross-validation, Gradient boosting",0.088,0.088,ok,before
+"part 1, Quantity","Drivers, order","['Price', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Price', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,before
+"part 1, Quantity","Driver bar, Price",60.0,60.0,ok,before
+"part 1, Quantity","Driver bar, Customer ID",18.8,18.8,ok,before
+"part 1, Quantity","Driver bar, Country",16.2,16.2,ok,before
+"part 1, Quantity","Driver bar, InvoiceDate (day_of_week)",4.3,4.3,ok,before
+"part 1, Quantity","Driver bar, InvoiceDate (month)",3.3,3.3,ok,before
+"part 1, Quantity","Driver bar, InvoiceDate (year)",0.3,0.3,ok,before
+"part 1, Quantity","Summary, first line",Gradient boosting was the best of 3 models. It explains 37% of the differences in Quantity on 70323 rows it had never seen.,Gradient boosting was the best of 3 models. It explains 37% of the differences in Quantity on 70323 rows it had never seen.,ok,before
+"part 1, Quantity","Summary, main drivers","Price, Customer ID, Country","Price, Customer ID, Country",ok,before
+"part 1, Quantity","Summary, bullets are findings",True,True,ok,before
+"part 1, Quantity",PDF: Best model,True,True,ok,before
+"part 1, Quantity",PDF: R²,True,True,ok,before
+"part 1, Quantity",PDF: Typical error (RMSE),True,True,ok,before
+"part 1, Quantity",PDF: Typical error when always guessing the average,True,True,ok,before
+"part 1, Quantity",PDF: Rows used for the test,True,True,ok,before
+"part 1, Quantity",PDF: Linear regression,True,True,ok,before
+"part 1, Quantity",PDF: Random forest,True,True,ok,before
+"part 1, Quantity",PDF: Gradient boosting,True,True,ok,before
+"part 1, Quantity",PDF: Quantity: 16018 of 351614 values are far,True,True,ok,before
+"part 1, Quantity",PDF: Price: 8984 of 351614 values are far out,True,True,ok,before
+"part 1, Quantity",PDF: Gradient boosting was the best of 3 mode,True,True,ok,before
+"part 1, Quantity",Rows uploaded,355791,355791,ok,after
+"part 1, Quantity",Repeated rows removed,4177,4177,ok,after
+"part 1, Quantity",Rows left out because the target was empty,0,0,ok,after
+"part 1, Quantity",Empty cells,75769,75769,ok,after
+"part 1, Quantity",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,after
+"part 1, Quantity","unusual values, Quantity: count",16018,16018,ok,after
+"part 1, Quantity","unusual values, Quantity: rows",351614,351614,ok,after
+"part 1, Quantity","unusual values, Quantity: example is one of them",True,True,ok,after
+"part 1, Quantity","unusual values, Price: count",8984,8984,ok,after
+"part 1, Quantity","unusual values, Price: rows",351614,351614,ok,after
+"part 1, Quantity","unusual values, Price: example is one of them",True,True,ok,after
+"part 1, Quantity",Best model,Gradient boosting,Gradient boosting,ok,after
+"part 1, Quantity",R²,0.366,0.366,ok,after
+"part 1, Quantity",Typical error (RMSE),102.908,102.908,ok,after
+"part 1, Quantity",Typical error when always guessing the average,129.285,129.285,ok,after
+"part 1, Quantity",Rows used for the test,70323,70323,ok,after
+"part 1, Quantity",Half of the errors are smaller than,3.918,3.918,ok,after
+"part 1, Quantity","Cross-validation, Linear regression",0.081,0.081,ok,after
+"part 1, Quantity","Cross-validation, Random forest",-0.257,-0.257,ok,after
+"part 1, Quantity","Cross-validation, Gradient boosting",0.088,0.088,ok,after
+"part 1, Quantity","Drivers, order","['Price', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Price', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,after
+"part 1, Quantity","Driver bar, Price",60.0,60.0,ok,after
+"part 1, Quantity","Driver bar, Customer ID",18.8,18.8,ok,after
+"part 1, Quantity","Driver bar, Country",16.2,16.2,ok,after
+"part 1, Quantity","Driver bar, InvoiceDate (day_of_week)",4.3,4.3,ok,after
+"part 1, Quantity","Driver bar, InvoiceDate (month)",3.3,3.3,ok,after
+"part 1, Quantity","Driver bar, InvoiceDate (year)",0.3,0.3,ok,after
+"part 1, Quantity","Summary, first line",Gradient boosting was the best of 3 models. It explains 37% of the differences in Quantity on 70323 rows it had never seen.,Gradient boosting was the best of 3 models. It explains 37% of the differences in Quantity on 70323 rows it had never seen.,ok,after
+"part 1, Quantity","Summary, main drivers","Price, Customer ID, Country","Price, Customer ID, Country",ok,after
+"part 1, Quantity","Summary, bullets are findings",True,True,ok,after
+"part 1, Quantity",PDF: Best model,True,True,ok,after
+"part 1, Quantity",PDF: R²,True,True,ok,after
+"part 1, Quantity",PDF: Typical error (RMSE),True,True,ok,after
+"part 1, Quantity",PDF: Typical error when always guessing the average,True,True,ok,after
+"part 1, Quantity",PDF: Rows used for the test,True,True,ok,after
+"part 1, Quantity",PDF: Linear regression,True,True,ok,after
+"part 1, Quantity",PDF: Random forest,True,True,ok,after
+"part 1, Quantity",PDF: Gradient boosting,True,True,ok,after
+"part 1, Quantity",PDF: Quantity: 16018 of 351614 values are far,True,True,ok,after
+"part 1, Quantity",PDF: Price: 8984 of 351614 values are far out,True,True,ok,after
+"part 1, Quantity",PDF: Gradient boosting was the best of 3 mode,True,True,ok,after
+"part 1, Price",Rows uploaded,355791,355791,ok,before
+"part 1, Price",Repeated rows removed,4177,4177,ok,before
+"part 1, Price",Rows left out because the target was empty,0,0,ok,before
+"part 1, Price",Empty cells,75769,75769,ok,before
+"part 1, Price",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,before
+"part 1, Price","unusual values, Quantity: count",16018,16018,ok,before
+"part 1, Price","unusual values, Quantity: rows",351614,351614,ok,before
+"part 1, Price","unusual values, Quantity: example is one of them",True,True,ok,before
+"part 1, Price","unusual values, Price: count",8984,8984,ok,before
+"part 1, Price","unusual values, Price: rows",351614,351614,ok,before
+"part 1, Price","unusual values, Price: example is one of them",True,True,ok,before
+"part 1, Price",Best model,Gradient boosting,Gradient boosting,ok,before
+"part 1, Price",R²,0.010,0.010,ok,before
+"part 1, Price",Typical error (RMSE),107.706,107.706,ok,before
+"part 1, Price",Typical error when always guessing the average,108.251,108.251,ok,before
+"part 1, Price",Rows used for the test,70323,70323,ok,before
+"part 1, Price","Cross-validation, Linear regression",-1.412,-1.412,ok,before
+"part 1, Price","Cross-validation, Random forest",-1.552,-1.552,ok,before
+"part 1, Price","Cross-validation, Gradient boosting",-0.031,-0.031,ok,before
+"part 1, Price","Drivers, order","['Quantity', 'Country', 'Customer ID', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Quantity', 'Country', 'Customer ID', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,before
+"part 1, Price","Driver bar, Quantity",60.0,60.0,ok,before
+"part 1, Price","Driver bar, Country",30.1,30.1,ok,before
+"part 1, Price","Driver bar, Customer ID",9.0,9.0,ok,before
+"part 1, Price","Driver bar, InvoiceDate (day_of_week)",3.7,3.7,ok,before
+"part 1, Price","Driver bar, InvoiceDate (month)",3.3,3.3,ok,before
+"part 1, Price","Driver bar, InvoiceDate (year)",0.3,0.3,ok,before
+"part 1, Price","Summary, first line",Gradient boosting was the best of 3 models. It explains 1% of the differences in Price on 70323 rows it had never seen.,Gradient boosting was the best of 3 models. It explains 1% of the differences in Price on 70323 rows it had never seen.,ok,before
+"part 1, Price","Summary, bullets are findings",True,True,ok,before
+"part 1, Price",PDF: Best model,True,True,ok,before
+"part 1, Price",PDF: R²,True,True,ok,before
+"part 1, Price",PDF: Typical error (RMSE),True,True,ok,before
+"part 1, Price",PDF: Typical error when always guessing the average,True,True,ok,before
+"part 1, Price",PDF: Rows used for the test,True,True,ok,before
+"part 1, Price",PDF: Linear regression,True,True,ok,before
+"part 1, Price",PDF: Random forest,True,True,ok,before
+"part 1, Price",PDF: Gradient boosting,True,True,ok,before
+"part 1, Price",PDF: Quantity: 16018 of 351614 values are far,True,True,ok,before
+"part 1, Price",PDF: Price: 8984 of 351614 values are far out,True,True,ok,before
+"part 1, Price",PDF: Gradient boosting was the best of 3 mode,True,True,ok,before
+"part 1, Price",Rows uploaded,355791,355791,ok,after
+"part 1, Price",Repeated rows removed,4177,4177,ok,after
+"part 1, Price",Rows left out because the target was empty,0,0,ok,after
+"part 1, Price",Empty cells,75769,75769,ok,after
+"part 1, Price",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,after
+"part 1, Price","unusual values, Quantity: count",16018,16018,ok,after
+"part 1, Price","unusual values, Quantity: rows",351614,351614,ok,after
+"part 1, Price","unusual values, Quantity: example is one of them",True,True,ok,after
+"part 1, Price","unusual values, Price: count",8984,8984,ok,after
+"part 1, Price","unusual values, Price: rows",351614,351614,ok,after
+"part 1, Price","unusual values, Price: example is one of them",True,True,ok,after
+"part 1, Price",Best model,Gradient boosting,Gradient boosting,ok,after
+"part 1, Price",R²,0.010,0.010,ok,after
+"part 1, Price",Typical error (RMSE),107.706,107.706,ok,after
+"part 1, Price",Typical error when always guessing the average,108.251,108.251,ok,after
+"part 1, Price",Rows used for the test,70323,70323,ok,after
+"part 1, Price",Half of the errors are smaller than,1.929,1.929,ok,after
+"part 1, Price","Cross-validation, Linear regression",-1.412,-1.412,ok,after
+"part 1, Price","Cross-validation, Random forest",-1.552,-1.552,ok,after
+"part 1, Price","Cross-validation, Gradient boosting",-0.031,-0.031,ok,after
+"part 1, Price","Drivers, order","['Quantity', 'Country', 'Customer ID', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Quantity', 'Country', 'Customer ID', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,after
+"part 1, Price","Driver bar, Quantity",60.0,60.0,ok,after
+"part 1, Price","Driver bar, Country",30.1,30.1,ok,after
+"part 1, Price","Driver bar, Customer ID",9.0,9.0,ok,after
+"part 1, Price","Driver bar, InvoiceDate (day_of_week)",3.7,3.7,ok,after
+"part 1, Price","Driver bar, InvoiceDate (month)",3.3,3.3,ok,after
+"part 1, Price","Driver bar, InvoiceDate (year)",0.3,0.3,ok,after
+"part 1, Price","Summary, first line",Gradient boosting was the best of 3 models. It explains 1% of the differences in Price on 70323 rows it had never seen.,Gradient boosting was the best of 3 models. It explains 1% of the differences in Price on 70323 rows it had never seen.,ok,after
+"part 1, Price","Summary, bullets are findings",True,True,ok,after
+"part 1, Price",PDF: Best model,True,True,ok,after
+"part 1, Price",PDF: R²,True,True,ok,after
+"part 1, Price",PDF: Typical error (RMSE),True,True,ok,after
+"part 1, Price",PDF: Typical error when always guessing the average,True,True,ok,after
+"part 1, Price",PDF: Rows used for the test,True,True,ok,after
+"part 1, Price",PDF: Linear regression,True,True,ok,after
+"part 1, Price",PDF: Random forest,True,True,ok,after
+"part 1, Price",PDF: Gradient boosting,True,True,ok,after
+"part 1, Price",PDF: Quantity: 16018 of 351614 values are far,True,True,ok,after
+"part 1, Price",PDF: Price: 8984 of 351614 values are far out,True,True,ok,after
+"part 1, Price",PDF: Gradient boosting was the best of 3 mode,True,True,ok,after
+"part 2, Quantity",Rows uploaded,355791,355791,ok,before
+"part 2, Quantity",Repeated rows removed,26487,26487,ok,before
+"part 2, Quantity",Rows left out because the target was empty,0,0,ok,before
+"part 2, Quantity",Empty cells,91400,91400,ok,before
+"part 2, Quantity",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,before
+"part 2, Quantity","unusual values, Quantity: count",12642,12642,ok,before
+"part 2, Quantity","unusual values, Quantity: rows",329304,329304,ok,before
+"part 2, Quantity","unusual values, Quantity: example is one of them",True,True,ok,before
+"part 2, Quantity","unusual values, Price: count",8460,8460,ok,before
+"part 2, Quantity","unusual values, Price: rows",329304,329304,ok,before
+"part 2, Quantity","unusual values, Price: example is one of them",True,True,ok,before
+"part 2, Quantity",Best model,Random forest,Random forest,ok,before
+"part 2, Quantity",R²,-0.563,-0.563,ok,before
+"part 2, Quantity",Typical error (RMSE),376.382,376.382,ok,before
+"part 2, Quantity",Typical error when always guessing the average,301.049,301.049,ok,before
+"part 2, Quantity",Rows used for the test,65861,65861,ok,before
+"part 2, Quantity","Cross-validation, Linear regression",0.013,0.013,ok,before
+"part 2, Quantity","Cross-validation, Random forest",0.092,0.092,ok,before
+"part 2, Quantity","Cross-validation, Gradient boosting",0.079,0.079,ok,before
+"part 2, Quantity","Drivers, order","['Price', 'Customer ID', 'InvoiceDate (day_of_week)', 'Country', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Price', 'Customer ID', 'InvoiceDate (day_of_week)', 'Country', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,before
+"part 2, Quantity","Driver bar, Price",60.0,60.0,ok,before
+"part 2, Quantity","Driver bar, Customer ID",53.1,53.1,ok,before
+"part 2, Quantity","Driver bar, InvoiceDate (day_of_week)",12.9,12.9,ok,before
+"part 2, Quantity","Driver bar, Country",12.6,12.6,ok,before
+"part 2, Quantity","Driver bar, InvoiceDate (month)",11.5,11.5,ok,before
+"part 2, Quantity","Driver bar, InvoiceDate (year)",1.8,1.8,ok,before
+"part 2, Quantity","Summary, first line",Random forest was the best of 3 models. It explains 0% of the differences in Quantity on 65861 rows it had never seen.,Random forest was the best of 3 models. It explains 0% of the differences in Quantity on 65861 rows it had never seen.,ok,before
+"part 2, Quantity","Summary, bullets are findings",True,True,ok,before
+"part 2, Quantity",PDF: Best model,True,True,ok,before
+"part 2, Quantity",PDF: R²,True,True,ok,before
+"part 2, Quantity",PDF: Typical error (RMSE),True,True,ok,before
+"part 2, Quantity",PDF: Typical error when always guessing the average,True,True,ok,before
+"part 2, Quantity",PDF: Rows used for the test,True,True,ok,before
+"part 2, Quantity",PDF: Linear regression,True,True,ok,before
+"part 2, Quantity",PDF: Random forest,True,True,ok,before
+"part 2, Quantity",PDF: Gradient boosting,True,True,ok,before
+"part 2, Quantity",PDF: Quantity: 12642 of 329304 values are far,True,True,ok,before
+"part 2, Quantity",PDF: Price: 8460 of 329304 values are far out,True,True,ok,before
+"part 2, Quantity",PDF: Random forest was the best of 3 models. ,True,True,ok,before
+"part 2, Quantity",Rows uploaded,355791,355791,ok,after
+"part 2, Quantity",Repeated rows removed,26487,26487,ok,after
+"part 2, Quantity",Rows left out because the target was empty,0,0,ok,after
+"part 2, Quantity",Empty cells,91400,91400,ok,after
+"part 2, Quantity",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,after
+"part 2, Quantity","unusual values, Quantity: count",12642,12642,ok,after
+"part 2, Quantity","unusual values, Quantity: rows",329304,329304,ok,after
+"part 2, Quantity","unusual values, Quantity: example is one of them",True,True,ok,after
+"part 2, Quantity","unusual values, Price: count",8460,8460,ok,after
+"part 2, Quantity","unusual values, Price: rows",329304,329304,ok,after
+"part 2, Quantity","unusual values, Price: example is one of them",True,True,ok,after
+"part 2, Quantity",Best model,Random forest,Random forest,ok,after
+"part 2, Quantity",R²,-0.055,-0.055,ok,after
+"part 2, Quantity",Typical error (RMSE),309.145,309.145,ok,after
+"part 2, Quantity",Typical error when always guessing the average,301.049,301.049,ok,after
+"part 2, Quantity",Rows used for the test,65861,65861,ok,after
+"part 2, Quantity",Half of the errors are smaller than,2.360,2.360,ok,after
+"part 2, Quantity","Cross-validation, Linear regression",0.013,0.013,ok,after
+"part 2, Quantity","Cross-validation, Random forest",0.092,0.092,ok,after
+"part 2, Quantity","Cross-validation, Gradient boosting",0.079,0.079,ok,after
+"part 2, Quantity","Drivers, order","['Price', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Price', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,after
+"part 2, Quantity","Driver bar, Price",60.0,60.0,ok,after
+"part 2, Quantity","Driver bar, Customer ID",42.8,42.8,ok,after
+"part 2, Quantity","Driver bar, Country",11.3,11.3,ok,after
+"part 2, Quantity","Driver bar, InvoiceDate (day_of_week)",10.4,10.4,ok,after
+"part 2, Quantity","Driver bar, InvoiceDate (month)",7.5,7.5,ok,after
+"part 2, Quantity","Driver bar, InvoiceDate (year)",1.2,1.2,ok,after
+"part 2, Quantity","Summary, first line",Random forest was the best of 3 models. It explains 0% of the differences in Quantity on 65861 rows it had never seen.,Random forest was the best of 3 models. It explains 0% of the differences in Quantity on 65861 rows it had never seen.,ok,after
+"part 2, Quantity","Summary, bullets are findings",True,True,ok,after
+"part 2, Quantity",PDF: Best model,True,True,ok,after
+"part 2, Quantity",PDF: R²,True,True,ok,after
+"part 2, Quantity",PDF: Typical error (RMSE),True,True,ok,after
+"part 2, Quantity",PDF: Typical error when always guessing the average,True,True,ok,after
+"part 2, Quantity",PDF: Rows used for the test,True,True,ok,after
+"part 2, Quantity",PDF: Linear regression,True,True,ok,after
+"part 2, Quantity",PDF: Random forest,True,True,ok,after
+"part 2, Quantity",PDF: Gradient boosting,True,True,ok,after
+"part 2, Quantity",PDF: Quantity: 12642 of 329304 values are far,True,True,ok,after
+"part 2, Quantity",PDF: Price: 8460 of 329304 values are far out,True,True,ok,after
+"part 2, Quantity",PDF: Random forest was the best of 3 models. ,True,True,ok,after
+"part 2, Price",Rows uploaded,355791,355791,ok,before
+"part 2, Price",Repeated rows removed,26487,26487,ok,before
+"part 2, Price",Rows left out because the target was empty,0,0,ok,before
+"part 2, Price",Empty cells,91400,91400,ok,before
+"part 2, Price",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,before
+"part 2, Price","unusual values, Quantity: count",12642,12642,ok,before
+"part 2, Price","unusual values, Quantity: rows",329304,329304,ok,before
+"part 2, Price","unusual values, Quantity: example is one of them",True,True,ok,before
+"part 2, Price","unusual values, Price: count",8460,8460,ok,before
+"part 2, Price","unusual values, Price: rows",329304,329304,ok,before
+"part 2, Price","unusual values, Price: example is one of them",True,True,ok,before
+"part 2, Price",Best model,Linear regression,Linear regression,ok,before
+"part 2, Price",R²,0.002,0.002,ok,before
+"part 2, Price",Typical error (RMSE),74.471,74.471,ok,before
+"part 2, Price",Typical error when always guessing the average,74.540,74.540,ok,before
+"part 2, Price",Rows used for the test,65861,65861,ok,before
+"part 2, Price","Cross-validation, Linear regression",-0.040,-0.040,ok,before
+"part 2, Price","Cross-validation, Random forest",-3.048,-3.048,ok,before
+"part 2, Price","Cross-validation, Gradient boosting",-0.244,-0.244,ok,before
+"part 2, Price","Drivers, order","['InvoiceDate (year)', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'Customer ID', 'Country', 'Quantity']","['InvoiceDate (year)', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'Customer ID', 'Country', 'Quantity']",ok,before
+"part 2, Price","Driver bar, InvoiceDate (year)",60.0,60.0,ok,before
+"part 2, Price","Driver bar, InvoiceDate (month)",57.6,57.6,ok,before
+"part 2, Price","Driver bar, InvoiceDate (day_of_week)",46.0,46.0,ok,before
+"part 2, Price","Driver bar, Customer ID",15.8,15.8,ok,before
+"part 2, Price","Driver bar, Country",13.6,13.6,ok,before
+"part 2, Price","Driver bar, Quantity",0.8,0.8,ok,before
+"part 2, Price","Summary, first line",Linear regression was the best of 3 models. It explains 0% of the differences in Price on 65861 rows it had never seen.,Linear regression was the best of 3 models. It explains 0% of the differences in Price on 65861 rows it had never seen.,ok,before
+"part 2, Price","Summary, bullets are findings",True,True,ok,before
+"part 2, Price",PDF: Best model,True,True,ok,before
+"part 2, Price",PDF: R²,True,True,ok,before
+"part 2, Price",PDF: Typical error (RMSE),True,True,ok,before
+"part 2, Price",PDF: Typical error when always guessing the average,True,True,ok,before
+"part 2, Price",PDF: Rows used for the test,True,True,ok,before
+"part 2, Price",PDF: Linear regression,True,True,ok,before
+"part 2, Price",PDF: Random forest,True,True,ok,before
+"part 2, Price",PDF: Gradient boosting,True,True,ok,before
+"part 2, Price",PDF: Quantity: 12642 of 329304 values are far,True,True,ok,before
+"part 2, Price",PDF: Price: 8460 of 329304 values are far out,True,True,ok,before
+"part 2, Price",PDF: Linear regression was the best of 3 mode,True,True,ok,before
+"part 2, Price",Rows uploaded,355791,355791,ok,after
+"part 2, Price",Repeated rows removed,26487,26487,ok,after
+"part 2, Price",Rows left out because the target was empty,0,0,ok,after
+"part 2, Price",Empty cells,91400,91400,ok,after
+"part 2, Price",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,after
+"part 2, Price","unusual values, Quantity: count",12642,12642,ok,after
+"part 2, Price","unusual values, Quantity: rows",329304,329304,ok,after
+"part 2, Price","unusual values, Quantity: example is one of them",True,True,ok,after
+"part 2, Price","unusual values, Price: count",8460,8460,ok,after
+"part 2, Price","unusual values, Price: rows",329304,329304,ok,after
+"part 2, Price","unusual values, Price: example is one of them",True,True,ok,after
+"part 2, Price",Best model,Linear regression,Linear regression,ok,after
+"part 2, Price",R²,0.002,0.002,ok,after
+"part 2, Price",Typical error (RMSE),74.471,74.471,ok,after
+"part 2, Price",Typical error when always guessing the average,74.540,74.540,ok,after
+"part 2, Price",Rows used for the test,65861,65861,ok,after
+"part 2, Price",Half of the errors are smaller than,2.805,2.805,ok,after
+"part 2, Price","Cross-validation, Linear regression",-0.040,-0.040,ok,after
+"part 2, Price","Cross-validation, Random forest",-3.048,-3.048,ok,after
+"part 2, Price","Cross-validation, Gradient boosting",-0.244,-0.244,ok,after
+"part 2, Price","Drivers, order","['InvoiceDate (year)', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'Customer ID', 'Country', 'Quantity']","['InvoiceDate (year)', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'Customer ID', 'Country', 'Quantity']",ok,after
+"part 2, Price","Driver bar, InvoiceDate (year)",60.0,60.0,ok,after
+"part 2, Price","Driver bar, InvoiceDate (month)",57.6,57.6,ok,after
+"part 2, Price","Driver bar, InvoiceDate (day_of_week)",46.0,46.0,ok,after
+"part 2, Price","Driver bar, Customer ID",15.8,15.8,ok,after
+"part 2, Price","Driver bar, Country",13.6,13.6,ok,after
+"part 2, Price","Driver bar, Quantity",0.8,0.8,ok,after
+"part 2, Price","Summary, first line",Linear regression was the best of 3 models. It explains 0% of the differences in Price on 65861 rows it had never seen.,Linear regression was the best of 3 models. It explains 0% of the differences in Price on 65861 rows it had never seen.,ok,after
+"part 2, Price","Summary, bullets are findings",True,True,ok,after
+"part 2, Price",PDF: Best model,True,True,ok,after
+"part 2, Price",PDF: R²,True,True,ok,after
+"part 2, Price",PDF: Typical error (RMSE),True,True,ok,after
+"part 2, Price",PDF: Typical error when always guessing the average,True,True,ok,after
+"part 2, Price",PDF: Rows used for the test,True,True,ok,after
+"part 2, Price",PDF: Linear regression,True,True,ok,after
+"part 2, Price",PDF: Random forest,True,True,ok,after
+"part 2, Price",PDF: Gradient boosting,True,True,ok,after
+"part 2, Price",PDF: Quantity: 12642 of 329304 values are far,True,True,ok,after
+"part 2, Price",PDF: Price: 8460 of 329304 values are far out,True,True,ok,after
+"part 2, Price",PDF: Linear regression was the best of 3 mode,True,True,ok,after
+"part 3, Quantity",Rows uploaded,355789,355789,ok,before
+"part 3, Quantity",Repeated rows removed,3671,3671,ok,before
+"part 3, Quantity",Rows left out because the target was empty,0,0,ok,before
+"part 3, Quantity",Empty cells,80220,80220,ok,before
+"part 3, Quantity",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,before
+"part 3, Quantity","unusual values, Quantity: count",13950,13950,ok,before
+"part 3, Quantity","unusual values, Quantity: rows",352118,352118,ok,before
+"part 3, Quantity","unusual values, Quantity: example is one of them",True,True,ok,before
+"part 3, Quantity","unusual values, Price: count",7701,7701,ok,before
+"part 3, Quantity","unusual values, Price: rows",352118,352118,ok,before
+"part 3, Quantity","unusual values, Price: example is one of them",True,True,ok,before
+"part 3, Quantity",Best model,Random forest,Random forest,ok,before
+"part 3, Quantity",R²,0.081,0.081,ok,before
+"part 3, Quantity",Typical error (RMSE),64.567,64.567,ok,before
+"part 3, Quantity",Typical error when always guessing the average,67.336,67.336,ok,before
+"part 3, Quantity",Rows used for the test,70424,70424,ok,before
+"part 3, Quantity","Cross-validation, Linear regression",0.038,0.038,ok,before
+"part 3, Quantity","Cross-validation, Random forest",0.187,0.187,ok,before
+"part 3, Quantity","Cross-validation, Gradient boosting",0.137,0.137,ok,before
+"part 3, Quantity","Drivers, order","['Price', 'Customer ID', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'Country', 'InvoiceDate (year)']","['Price', 'Customer ID', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'Country', 'InvoiceDate (year)']",ok,before
+"part 3, Quantity","Driver bar, Price",60.0,60.0,ok,before
+"part 3, Quantity","Driver bar, Customer ID",45.0,45.0,ok,before
+"part 3, Quantity","Driver bar, InvoiceDate (month)",11.1,11.1,ok,before
+"part 3, Quantity","Driver bar, InvoiceDate (day_of_week)",9.0,9.0,ok,before
+"part 3, Quantity","Driver bar, Country",8.4,8.4,ok,before
+"part 3, Quantity","Driver bar, InvoiceDate (year)",0.0,0.0,ok,before
+"part 3, Quantity","Summary, first line",Random forest was the best of 3 models. It explains 8% of the differences in Quantity on 70424 rows it had never seen.,Random forest was the best of 3 models. It explains 8% of the differences in Quantity on 70424 rows it had never seen.,ok,before
+"part 3, Quantity","Summary, main drivers","Price, Customer ID, InvoiceDate (month)","Price, Customer ID, InvoiceDate (month)",ok,before
+"part 3, Quantity","Summary, bullets are findings",True,True,ok,before
+"part 3, Quantity",PDF: Best model,True,True,ok,before
+"part 3, Quantity",PDF: R²,True,True,ok,before
+"part 3, Quantity",PDF: Typical error (RMSE),True,True,ok,before
+"part 3, Quantity",PDF: Typical error when always guessing the average,True,True,ok,before
+"part 3, Quantity",PDF: Rows used for the test,True,True,ok,before
+"part 3, Quantity",PDF: Linear regression,True,True,ok,before
+"part 3, Quantity",PDF: Random forest,True,True,ok,before
+"part 3, Quantity",PDF: Gradient boosting,True,True,ok,before
+"part 3, Quantity",PDF: Quantity: 13950 of 352118 values are far,True,True,ok,before
+"part 3, Quantity",PDF: Price: 7701 of 352118 values are far out,True,True,ok,before
+"part 3, Quantity",PDF: Random forest was the best of 3 models. ,True,True,ok,before
+"part 3, Quantity",Rows uploaded,355789,355789,ok,after
+"part 3, Quantity",Repeated rows removed,3671,3671,ok,after
+"part 3, Quantity",Rows left out because the target was empty,0,0,ok,after
+"part 3, Quantity",Empty cells,80220,80220,ok,after
+"part 3, Quantity",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,after
+"part 3, Quantity","unusual values, Quantity: count",13950,13950,ok,after
+"part 3, Quantity","unusual values, Quantity: rows",352118,352118,ok,after
+"part 3, Quantity","unusual values, Quantity: example is one of them",True,True,ok,after
+"part 3, Quantity","unusual values, Price: count",7701,7701,ok,after
+"part 3, Quantity","unusual values, Price: rows",352118,352118,ok,after
+"part 3, Quantity","unusual values, Price: example is one of them",True,True,ok,after
+"part 3, Quantity",Best model,Random forest,Random forest,ok,after
+"part 3, Quantity",R²,0.095,0.095,ok,after
+"part 3, Quantity",Typical error (RMSE),64.070,64.070,ok,after
+"part 3, Quantity",Typical error when always guessing the average,67.336,67.336,ok,after
+"part 3, Quantity",Rows used for the test,70424,70424,ok,after
+"part 3, Quantity",Half of the errors are smaller than,2.448,2.448,ok,after
+"part 3, Quantity","Cross-validation, Linear regression",0.038,0.038,ok,after
+"part 3, Quantity","Cross-validation, Random forest",0.187,0.187,ok,after
+"part 3, Quantity","Cross-validation, Gradient boosting",0.137,0.137,ok,after
+"part 3, Quantity","Drivers, order","['Price', 'Customer ID', 'Country', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'InvoiceDate (year)']","['Price', 'Customer ID', 'Country', 'InvoiceDate (month)', 'InvoiceDate (day_of_week)', 'InvoiceDate (year)']",ok,after
+"part 3, Quantity","Driver bar, Price",60.0,60.0,ok,after
+"part 3, Quantity","Driver bar, Customer ID",38.1,38.1,ok,after
+"part 3, Quantity","Driver bar, Country",10.1,10.1,ok,after
+"part 3, Quantity","Driver bar, InvoiceDate (month)",9.2,9.2,ok,after
+"part 3, Quantity","Driver bar, InvoiceDate (day_of_week)",6.3,6.3,ok,after
+"part 3, Quantity","Driver bar, InvoiceDate (year)",0.0,0.0,ok,after
+"part 3, Quantity","Summary, first line",Random forest was the best of 3 models. It explains 9% of the differences in Quantity on 70424 rows it had never seen.,Random forest was the best of 3 models. It explains 9% of the differences in Quantity on 70424 rows it had never seen.,ok,after
+"part 3, Quantity","Summary, main drivers","Price, Customer ID, Country","Price, Customer ID, Country",ok,after
+"part 3, Quantity","Summary, bullets are findings",True,True,ok,after
+"part 3, Quantity",PDF: Best model,True,True,ok,after
+"part 3, Quantity",PDF: R²,True,True,ok,after
+"part 3, Quantity",PDF: Typical error (RMSE),True,True,ok,after
+"part 3, Quantity",PDF: Typical error when always guessing the average,True,True,ok,after
+"part 3, Quantity",PDF: Rows used for the test,True,True,ok,after
+"part 3, Quantity",PDF: Linear regression,True,True,ok,after
+"part 3, Quantity",PDF: Random forest,True,True,ok,after
+"part 3, Quantity",PDF: Gradient boosting,True,True,ok,after
+"part 3, Quantity",PDF: Quantity: 13950 of 352118 values are far,True,True,ok,after
+"part 3, Quantity",PDF: Price: 7701 of 352118 values are far out,True,True,ok,after
+"part 3, Quantity",PDF: Random forest was the best of 3 models. ,True,True,ok,after
+"part 3, Price",Rows uploaded,355789,355789,ok,before
+"part 3, Price",Repeated rows removed,3671,3671,ok,before
+"part 3, Price",Rows left out because the target was empty,0,0,ok,before
+"part 3, Price",Empty cells,80220,80220,ok,before
+"part 3, Price",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,before
+"part 3, Price","unusual values, Quantity: count",13950,13950,ok,before
+"part 3, Price","unusual values, Quantity: rows",352118,352118,ok,before
+"part 3, Price","unusual values, Quantity: example is one of them",True,True,ok,before
+"part 3, Price","unusual values, Price: count",7701,7701,ok,before
+"part 3, Price","unusual values, Price: rows",352118,352118,ok,before
+"part 3, Price","unusual values, Price: example is one of them",True,True,ok,before
+"part 3, Price",Best model,Gradient boosting,Gradient boosting,ok,before
+"part 3, Price",R²,0.090,0.090,ok,before
+"part 3, Price",Typical error (RMSE),99.089,99.089,ok,before
+"part 3, Price",Typical error when always guessing the average,103.863,103.863,ok,before
+"part 3, Price",Rows used for the test,70424,70424,ok,before
+"part 3, Price","Cross-validation, Linear regression",-0.248,-0.248,ok,before
+"part 3, Price","Cross-validation, Random forest",-4.956,-4.956,ok,before
+"part 3, Price","Cross-validation, Gradient boosting",-0.243,-0.243,ok,before
+"part 3, Price","Drivers, order","['Quantity', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Quantity', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,before
+"part 3, Price","Driver bar, Quantity",60.0,60.0,ok,before
+"part 3, Price","Driver bar, Customer ID",41.2,41.2,ok,before
+"part 3, Price","Driver bar, Country",10.9,10.9,ok,before
+"part 3, Price","Driver bar, InvoiceDate (day_of_week)",8.8,8.8,ok,before
+"part 3, Price","Driver bar, InvoiceDate (month)",8.2,8.2,ok,before
+"part 3, Price","Driver bar, InvoiceDate (year)",0.0,0.0,ok,before
+"part 3, Price","Summary, first line",Gradient boosting was the best of 3 models. It explains 9% of the differences in Price on 70424 rows it had never seen.,Gradient boosting was the best of 3 models. It explains 9% of the differences in Price on 70424 rows it had never seen.,ok,before
+"part 3, Price","Summary, main drivers","Quantity, Customer ID, Country","Quantity, Customer ID, Country",ok,before
+"part 3, Price","Summary, bullets are findings",True,True,ok,before
+"part 3, Price",PDF: Best model,True,True,ok,before
+"part 3, Price",PDF: R²,True,True,ok,before
+"part 3, Price",PDF: Typical error (RMSE),True,True,ok,before
+"part 3, Price",PDF: Typical error when always guessing the average,True,True,ok,before
+"part 3, Price",PDF: Rows used for the test,True,True,ok,before
+"part 3, Price",PDF: Linear regression,True,True,ok,before
+"part 3, Price",PDF: Random forest,True,True,ok,before
+"part 3, Price",PDF: Gradient boosting,True,True,ok,before
+"part 3, Price",PDF: Quantity: 13950 of 352118 values are far,True,True,ok,before
+"part 3, Price",PDF: Price: 7701 of 352118 values are far out,True,True,ok,before
+"part 3, Price",PDF: Gradient boosting was the best of 3 mode,True,True,ok,before
+"part 3, Price",Rows uploaded,355789,355789,ok,after
+"part 3, Price",Repeated rows removed,3671,3671,ok,after
+"part 3, Price",Rows left out because the target was empty,0,0,ok,after
+"part 3, Price",Empty cells,80220,80220,ok,after
+"part 3, Price",Not used,"['Invoice', 'StockCode', 'Description']","['Invoice', 'StockCode', 'Description']",ok,after
+"part 3, Price","unusual values, Quantity: count",13950,13950,ok,after
+"part 3, Price","unusual values, Quantity: rows",352118,352118,ok,after
+"part 3, Price","unusual values, Quantity: example is one of them",True,True,ok,after
+"part 3, Price","unusual values, Price: count",7701,7701,ok,after
+"part 3, Price","unusual values, Price: rows",352118,352118,ok,after
+"part 3, Price","unusual values, Price: example is one of them",True,True,ok,after
+"part 3, Price",Best model,Gradient boosting,Gradient boosting,ok,after
+"part 3, Price",R²,0.090,0.090,ok,after
+"part 3, Price",Typical error (RMSE),99.089,99.089,ok,after
+"part 3, Price",Typical error when always guessing the average,103.863,103.863,ok,after
+"part 3, Price",Rows used for the test,70424,70424,ok,after
+"part 3, Price",Half of the errors are smaller than,1.469,1.469,ok,after
+"part 3, Price","Cross-validation, Linear regression",-0.248,-0.248,ok,after
+"part 3, Price","Cross-validation, Random forest",-4.956,-4.956,ok,after
+"part 3, Price","Cross-validation, Gradient boosting",-0.243,-0.243,ok,after
+"part 3, Price","Drivers, order","['Quantity', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']","['Quantity', 'Customer ID', 'Country', 'InvoiceDate (day_of_week)', 'InvoiceDate (month)', 'InvoiceDate (year)']",ok,after
+"part 3, Price","Driver bar, Quantity",60.0,60.0,ok,after
+"part 3, Price","Driver bar, Customer ID",41.2,41.2,ok,after
+"part 3, Price","Driver bar, Country",10.9,10.9,ok,after
+"part 3, Price","Driver bar, InvoiceDate (day_of_week)",8.8,8.8,ok,after
+"part 3, Price","Driver bar, InvoiceDate (month)",8.2,8.2,ok,after
+"part 3, Price","Driver bar, InvoiceDate (year)",0.0,0.0,ok,after
+"part 3, Price","Summary, first line",Gradient boosting was the best of 3 models. It explains 9% of the differences in Price on 70424 rows it had never seen.,Gradient boosting was the best of 3 models. It explains 9% of the differences in Price on 70424 rows it had never seen.,ok,after
+"part 3, Price","Summary, main drivers","Quantity, Customer ID, Country","Quantity, Customer ID, Country",ok,after
+"part 3, Price","Summary, bullets are findings",True,True,ok,after
+"part 3, Price",PDF: Best model,True,True,ok,after
+"part 3, Price",PDF: R²,True,True,ok,after
+"part 3, Price",PDF: Typical error (RMSE),True,True,ok,after
+"part 3, Price",PDF: Typical error when always guessing the average,True,True,ok,after
+"part 3, Price",PDF: Rows used for the test,True,True,ok,after
+"part 3, Price",PDF: Linear regression,True,True,ok,after
+"part 3, Price",PDF: Random forest,True,True,ok,after
+"part 3, Price",PDF: Gradient boosting,True,True,ok,after
+"part 3, Price",PDF: Quantity: 13950 of 352118 values are far,True,True,ok,after
+"part 3, Price",PDF: Price: 7701 of 352118 values are far out,True,True,ok,after
+"part 3, Price",PDF: Gradient boosting was the best of 3 mode,True,True,ok,after

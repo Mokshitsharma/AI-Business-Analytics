@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
-FOLDER = ROOT / "data/raw/audit"
+FOLDER = Path(os.getenv("AUDIT_DIR", ROOT / "data/raw/audit"))
 PARTS = 3
 
 
