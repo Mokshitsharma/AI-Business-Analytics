@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
-from api.job_store import job_store
+from api.services.job_runner import job_store
 from api.services.plan_guard import PLAN_LIMITS
 
 router = APIRouter()

@@ -1,6 +1,5 @@
-# api/services/file_handler.py
-
-import shutil
+import hashlib
+import uuid
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
@@ -8,52 +7,32 @@ from fastapi import HTTPException, UploadFile
 from api.services.plan_guard import PLAN_LIMITS
 from configs.settings import UPLOADS_DIR
 
-ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls", ".json"}
+ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".json"}
 
 
-def validate_file(file: UploadFile, plan: str) -> dict:
-    filename = file.filename or ""
-    extension = Path(filename).suffix.lower()
-
+def validate_file(file: UploadFile, plan: str) -> str:
+    """Returns the extension, or refuses the file."""
+    extension = Path(file.filename or "").suffix.lower()
     if extension not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported file type '{extension}'. Allowed: "
-            f"{', '.join(sorted(ALLOWED_EXTENSIONS))}",
-        )
-
-    file.file.seek(0, 2)  # seek to end
-    size_bytes = file.file.tell()
-    file.file.seek(0)  # rewind for downstream reads
-
-    limits = PLAN_LIMITS.get(plan, PLAN_LIMITS["free"])
-    max_bytes = limits["max_file_size_mb"] * 1024 * 1024
-
-    if size_bytes > max_bytes:
-        raise HTTPException(
-            status_code=400,
-            detail=f"File too large ({size_bytes / (1024 * 1024):.1f}MB). "
-            f"Max for '{plan}' plan is {limits['max_file_size_mb']}MB.",
-        )
-
-    if size_bytes == 0:
-        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
-
-    return {
-        "filename": filename,
-        "extension": extension,
-        "size_bytes": size_bytes,
-    }
-
-
-def save_upload(file: UploadFile, job_id: str) -> Path:
-    upload_dir = Path(UPLOADS_DIR) / job_id
-    upload_dir.mkdir(parents=True, exist_ok=True)
-
-    file_path = upload_dir / file.filename
+        raise HTTPException(400, f"Unsupported file type '{extension}'. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}")
+    file.file.seek(0, 2)
+    size = file.file.tell()
     file.file.seek(0)
+    limit = PLAN_LIMITS[plan]["max_file_size_mb"]
+    if size > limit * 1024 * 1024:
+        raise HTTPException(400, f"File too large ({size / 1024 / 1024:.1f}MB). Max for '{plan}' plan is {limit}MB.")
+    if size == 0:
+        raise HTTPException(400, "Uploaded file is empty.")
+    return extension
 
-    with open(file_path, "wb") as out_file:
-        shutil.copyfileobj(file.file, out_file)
 
-    return file_path
+def save_upload(file: UploadFile, extension: str) -> tuple[Path, str]:
+    """Saves under a name of our own (the browser's file name could point outside the folder). Returns path and SHA-256."""
+    path = Path(UPLOADS_DIR) / uuid.uuid4().hex / f"data{extension}"
+    path.parent.mkdir(parents=True)
+    digest = hashlib.sha256()
+    with open(path, "wb") as out:
+        while chunk := file.file.read(1024 * 1024):
+            digest.update(chunk)
+            out.write(chunk)
+    return path, digest.hexdigest()

@@ -1,10 +1,8 @@
 # api/routers/jobs.py
 
-import copy
-
 from fastapi import APIRouter, HTTPException
 
-from api.job_store import job_store
+from api.services.job_runner import job_store
 from api.services.plan_guard import PLAN_LIMITS
 
 router = APIRouter()
@@ -41,7 +39,7 @@ def get_job_result(job_id: str):
             "message": "Not ready yet",
         }
 
-    result = copy.deepcopy(job["result"])
+    result = job["result"]
     plan = job["plan"]
     limits = PLAN_LIMITS.get(plan, PLAN_LIMITS["free"])
 

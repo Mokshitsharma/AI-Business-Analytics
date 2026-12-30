@@ -147,7 +147,7 @@
   .bar-row { display: grid; grid-template-columns: 190px 1fr 54px; align-items: center; gap: 14px; }
   .bar-row .fn { font-size: 12.5px; color: var(--ink-2); font-family: "IBM Plex Mono", monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar-track { height: 12px; background: #f1ede4; border-radius: 3px; overflow: hidden; }
-  .bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+  .bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   .bar-row .fv { font-size: 12px; color: var(--muted); text-align: right; font-family: "IBM Plex Mono", monospace; }
   .insight-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; }
   .insight-card { padding: 19px; }
@@ -216,10 +216,12 @@
           </div>
           <div class="dropzone" id="dropzone">
             <div class="big">Drop your CSV, Excel or JSON file here, or <span style="color: var(--accent); font-weight: 500;">browse</span></div>
-            <div class="hint mono">up to 500 MB &middot; .csv .xlsx .xls .json</div>
-            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.json" style="display: none;">
+            <div class="hint mono">up to 500 MB &middot; .csv .xlsx .json</div>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.json" style="display: none;">
           </div>
         </section>
+
+        <button class="btn-ghost" id="sampleBtn" style="align-self: flex-start;">No file at hand? Use sample data</button>
 
         <section id="previewSection" style="display: none;">
           <div class="step-label"><span class="n mono">02</span><h2>Preview</h2><span style="font-size: 12.5px; color: var(--faint);">first 5 rows</span></div>
@@ -240,7 +242,7 @@
             Run analysis
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
-          <span class="mono" style="font-size: 12px; color: var(--faint);">~45s</span>
+          
         </div>
         <div class="banner" id="uploadError" style="display: none;"></div>
       </div>
@@ -310,11 +312,12 @@
     <section class="block">
       <h2>Model performance</h2>
       <div class="metric-grid" id="metricGrid"></div>
+      <p id="modelNote" style="margin: 12px 0 0; font-size: 13px; color: var(--muted);"></p>
     </section>
 
     <section class="block" id="shapBlock">
       <h2>What drives the prediction</h2>
-      <p style="margin: -8px 0 16px; font-size: 13.5px; color: var(--muted);">Global SHAP importance &mdash; mean absolute contribution of each feature.</p>
+      <p style="margin: -8px 0 16px; font-size: 13.5px; color: var(--muted);">Average effect of each column on the prediction (SHAP), on rows the model had never seen.</p>
       <div class="card bars" id="shapBars"></div>
     </section>
 
@@ -337,7 +340,7 @@ const STAGES = [
   ["queued", "Queued"],
   ["cleaning", "Cleaning data"],
   ["analyzing", "Exploratory analysis"],
-  ["modeling", "Training model"],
+  ["modeling", "Comparing three models"],
   ["explaining", "Explaining predictions with SHAP"],
   ["generating_insights", "Generating business insights"],
   ["generating_report", "Writing report & executive summary"],
@@ -381,12 +384,13 @@ function resetUpload() {
   $("uploadError").style.display = "none";
   $("runBtn").disabled = true;
   dz.style.display = "";
+  $("sampleBtn").style.display = "";
 }
 
 function handleFile(file) {
   const ext = "." + file.name.split(".").pop().toLowerCase();
-  if (![".csv", ".xlsx", ".xls", ".json"].includes(ext)) {
-    return showUploadError("Unsupported file type '" + ext + "'. Allowed: .csv .xlsx .xls .json");
+  if (![".csv", ".xlsx", ".json"].includes(ext)) {
+    return showUploadError("Unsupported file type '" + ext + "'. Allowed: .csv .xlsx .json");
   }
   selectedFile = file;
   $("uploadError").style.display = "none";
@@ -394,34 +398,31 @@ function handleFile(file) {
   $("fileMeta").textContent = fmtBytes(file.size);
   $("fileRow").style.display = "flex";
   dz.style.display = "none";
+  $("sampleBtn").style.display = "none";
+  $("runBtn").disabled = true;
 
-  if (ext === ".csv") parseCsvPreview(file);
-  else { $("previewSection").style.display = "none"; buildTargetFromCols([]); }
+  loadColumns(file);
 }
 
-function parseCsvPreview(file) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    const text = String(reader.result);
-    const lines = text.split(/\r?\n/).filter(l => l.length);
-    if (!lines.length) return buildTargetFromCols([]);
-    const rows = lines.slice(0, 6).map(splitCsvLine);
-    headerCols = rows[0];
-    renderPreview(rows);
-    buildTargetFromCols(headerCols);
-    $("fileMeta").textContent = fmtBytes(file.size) + " · " + headerCols.length + " columns";
-  };
-  reader.readAsText(file.slice(0, 64 * 1024));
+async function loadColumns(file) {
+  $("fileMeta").textContent = fmtBytes(file.size) + " · reading…";
+  const fd = new FormData();
+  fd.append("file", file);
+  try {
+    const r = await fetch(API + "/columns", { method: "POST", body: fd });
+    const d = await r.json();
+    if (file !== selectedFile) return;             // replaced in the meantime
+    if (!r.ok) { resetUpload(); return showUploadError(d.error || "The file could not be read."); }
+    headerCols = d.columns;
+    renderPreview([d.columns, ...d.rows]);
+    buildTargetFromCols(d.columns);
+    $("fileMeta").textContent = fmtBytes(file.size) + " · " + d.row_count.toLocaleString() + " rows · " + d.columns.length + " columns";
+  } catch (e) { resetUpload(); showUploadError("Could not reach the server. Is the API running?"); }
 }
-function splitCsvLine(line) {
-  const out = []; let cur = "", q = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (q) { if (c === '"' && line[i+1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
-    else { if (c === '"') q = true; else if (c === ",") { out.push(cur); cur = ""; } else cur += c; }
-  }
-  out.push(cur); return out;
-}
+$("sampleBtn").addEventListener("click", async () => {
+  const r = await fetch(API + "/sample");
+  if (r.ok) handleFile(new File([await r.blob()], "customer_churn.csv"));
+});
 function renderPreview(rows) {
   const head = rows[0], body = rows.slice(1);
   let html = "<thead><tr>" + head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr></thead><tbody>";
@@ -536,11 +537,15 @@ async function loadReport(jobId) {
 
   // metrics
   const m = d.metrics || {};
-  const order = ["accuracy", "f1_score", "rmse", "r2_score", "cv_score"];
-  const labels = { accuracy: "Accuracy", f1_score: "F1 (weighted)", rmse: "RMSE", r2_score: "R²", cv_score: "CV score" };
-  let cells = order.filter(k => k in m).map(k => `<div class="card metric"><div class="k">${labels[k]}</div><div class="v">${fmtNum(m[k])}</div></div>`);
-  cells.push(`<div class="card metric"><div class="k">Task</div><div class="v" style="font-size:15px;font-family:'IBM Plex Sans',sans-serif;">${esc((d.task_type||"—").replace("_"," "))}</div></div>`);
-  $("metricGrid").innerHTML = cells.join("");
+  const pct = v => (v * 100).toFixed(1) + "%";
+  const cells = [["Best model", esc(m.best_model || "—")]];
+  if ("accuracy" in m) cells.push(["Accuracy", pct(m.accuracy)], ["Always guessing the most common", pct(m.baseline_accuracy)]);
+  if ("roc_auc" in m) cells.push(["ROC-AUC", fmtNum(m.roc_auc)]);
+  if ("f1_score" in m) cells.push(["F1 (weighted)", fmtNum(m.f1_score)]);
+  if ("r2_score" in m) cells.push(["R²", fmtNum(m.r2_score)], ["Typical error", fmtNum(m.rmse)], ["Always guessing the average", fmtNum(m.baseline_rmse)]);
+  $("metricGrid").innerHTML = cells.map(([k, v]) => `<div class="card metric"><div class="k">${k}</div><div class="v"${k === "Best model" ? ' style="font-size:16px;font-family:inherit"' : ""}>${v}</div></div>`).join("");
+  $("modelNote").textContent = "Tested on " + m.test_rows + " rows the model had never seen. Cross-validation: " +
+    Object.entries(m.models || {}).sort((a, b) => b[1] - a[1]).map(([n, v]) => n + " " + v.toFixed(3)).join(", ") + ".";
 
   // shap
   const exp = d.explanations || {};
@@ -564,12 +569,12 @@ async function loadReport(jobId) {
   const groups = [
     ["Trends", ins.trends, "M3 17l6-6 4 4 8-8 M17 7h4v4"],
     ["Anomalies", ins.anomalies, "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01"],
-    ["Segments", ins.segments, "M12 3a9 9 0 1 0 9 9 M12 3v9 h9"],
+    ["Groups", ins.segments, "M12 3a9 9 0 1 0 9 9 M12 3v9 h9"],
   ];
   $("insightGrid").innerHTML = groups.map(([name, arr, path]) => {
     const list = Array.isArray(arr) && arr.length
       ? arr.slice(0, 6).map(x => "<li>" + esc(x) + "</li>").join("")
-      : '<li style="color:var(--faint)">none detected</li>';
+      : '<li style="color:var(--faint)">nothing beyond chance</li>';
     return `<div class="card insight-card">
       <div class="hd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f8a7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>${name}</div>
       <ul>${list}</ul></div>`;

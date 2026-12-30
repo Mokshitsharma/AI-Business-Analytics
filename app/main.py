@@ -1,14 +1,18 @@
 # app/main.py
 
-import streamlit as st
-import pandas as pd
-import tempfile
 import os
+import sys
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).parents[1]))  # Streamlit only adds the app folder
 
 from core.pipeline import Pipeline
 from reporting.html_generator import HTMLReportGenerator
 from reporting.pdf_generator import PDFReportGenerator
-
 
 # -----------------------------
 # Streamlit Config
@@ -25,7 +29,7 @@ st.write("Upload your dataset and get ML insights, predictions, and reports.")
 def load_data(uploaded_file):
     file_extension = uploaded_file.name.split(".")[-1].lower()
 
-    if file_extension not in ["csv", "xlsx", "xls"]:
+    if file_extension not in ["csv", "xlsx"]:
         raise ValueError("Unsupported file format. Please upload CSV or Excel only.")
 
     with tempfile.NamedTemporaryFile(delete=False, suffix=f".{file_extension}") as tmp:
@@ -46,7 +50,7 @@ def load_data(uploaded_file):
 # -----------------------------
 uploaded_file = st.file_uploader(
     "Upload dataset (CSV / Excel)",
-    type=["csv", "xlsx", "xls"]
+    type=["csv", "xlsx"]
 )
 
 if uploaded_file is not None:
@@ -65,7 +69,7 @@ if uploaded_file is not None:
 
             with st.spinner("Running AI pipeline... please wait"):
 
-                pipeline = Pipeline(config={})
+                pipeline = Pipeline()
                 results = pipeline.run(df, target_column)
 
                 report_data = results["report"]
@@ -116,7 +120,7 @@ if uploaded_file is not None:
                     )
 
     except Exception as e:
-        st.error(f"❌ Error: {str(e)}")
+        st.error(f"❌ Error: {e!s}")
 
     finally:
         # Cleanup temp file

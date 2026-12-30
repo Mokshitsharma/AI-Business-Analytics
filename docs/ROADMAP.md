@@ -1,6 +1,6 @@
 # Roadmap — Future Changes & Plans
 
-**Status:** Living document · **Last updated:** 2026-08-28
+**Status:** Living document · **Last updated:** 2026-12-30
 **Related:** [Implementation Plan](./IMPLEMENTATION_PLAN.md) (engineering phases in detail) ·
 [PRD](./PRD.md) · [Architecture](./ARCHITECTURE.md)
 
@@ -26,7 +26,7 @@ automated analysis in their own products.
 
 ---
 
-## 2. Where we are today (2026-08-28)
+## 2. Where we are today (2026-12-30)
 
 | Capability | State |
 |---|---|
@@ -36,13 +36,12 @@ automated analysis in their own products.
 | Browser UI (upload → progress → report) | ✅ working locally |
 | HTML + PDF report generation | ✅ working |
 | AI executive summary (Gemini) with safe fallback | ✅ working (needs a valid key) |
-| Plan tiers (free / starter / pro) defined & partly enforced | 🟡 partial (no metering) |
-| Persistence (DB, object storage) | ❌ in-memory only |
+| Plan tiers (free / starter / pro) with a monthly limit | ✅ working |
+| Persistence | ✅ jobs in SQLite, reports on disk |
 | Hosting / deployment | ❌ not started |
 | Auth / user accounts / billing | ❌ not started |
 
-**Blocking gap for a real launch:** everything is in-memory and single-process.
-A restart loses all jobs. See §3.
+**Next step for a hosted launch:** several servers need a shared database and queue. See §3.
 
 ---
 

@@ -1,107 +1,102 @@
-# core/models/trainer.py
-
-from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-from sklearn.linear_model import LogisticRegression, LinearRegression
-from sklearn.metrics import accuracy_score, f1_score, mean_squared_error, r2_score
-import pandas as pd
 import numpy as np
+import pandas as pd
+from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.ensemble import (
+    HistGradientBoostingClassifier,
+    HistGradientBoostingRegressor,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
+from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    r2_score,
+    roc_auc_score,
+    root_mean_squared_error,
+)
+from sklearn.model_selection import (
+    KFold,
+    StratifiedKFold,
+    cross_val_score,
+    train_test_split,
+)
+from sklearn.pipeline import Pipeline
+
+from core.features.engineer import FeatureEngineer
+
+SEED = 42
+MIN_ROWS = 20
+MAX_CLASSES = 20
+CV_ROWS = 20_000  # enough to compare models; the winner is trained on every training row
+
+MODELS = {
+    "classification": {
+        "Logistic regression": lambda: LogisticRegression(max_iter=2000),
+        "Random forest": lambda: RandomForestClassifier(n_estimators=200, min_samples_leaf=2, random_state=SEED, n_jobs=2),
+        "Gradient boosting": lambda: HistGradientBoostingClassifier(max_iter=150, learning_rate=0.06, random_state=SEED),
+    },
+    "regression": {
+        "Linear regression": lambda: Ridge(),
+        "Random forest": lambda: RandomForestRegressor(n_estimators=200, min_samples_leaf=2, random_state=SEED, n_jobs=2),
+        "Gradient boosting": lambda: HistGradientBoostingRegressor(max_iter=150, learning_rate=0.06, random_state=SEED),
+    },
+}
+
+
+def detect_task(y: pd.Series) -> str:
+    if not pd.api.types.is_numeric_dtype(y) or pd.api.types.is_bool_dtype(y):
+        return "classification"
+    return "classification" if y.nunique() <= 10 and (y % 1 == 0).all() else "regression"
 
 
 class ModelTrainer:
-    """
-    Auto ML Trainer:
-    - Detects classification vs regression
-    - Handles small datasets safely
-    - Dynamically adjusts cross-validation
-    """
+    """Compares three models with cross-validation on the training rows, then tests the best one on rows it never saw."""
 
-    def __init__(self):
-        self.model = None
-        self.task_type = None
+    def train(self, X: pd.DataFrame, y: pd.Series) -> dict:
+        task = detect_task(y)
+        if task == "classification":
+            y = y.astype(str)
+            if y.nunique() > MAX_CLASSES:
+                raise ValueError(f"The target has {y.nunique()} different values. Choose a number, or a column with at most {MAX_CLASSES} categories.")
+            y = y[y.map(y.value_counts()) >= 5]  # a class needs a few examples to be learned and tested
+            X = X.loc[y.index]
+            if y.nunique() < 2:
+                raise ValueError("The target needs at least two values with 5 or more rows each.")
+        if len(y) < MIN_ROWS:
+            raise ValueError(f"At least {MIN_ROWS} rows with a target value are needed.")
 
-    # -----------------------------
-    # Detect problem type
-    # -----------------------------
-    def detect_task(self, y: pd.Series):
-        if y.dtype == "object" or y.nunique() <= 10:
-            return "classification"
-        return "regression"
+        classes = task == "classification"
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=SEED, stratify=y if classes else None)
+        scoring = "r2" if not classes else "roc_auc" if y.nunique() == 2 else "f1_macro"
+        folds = min(5, y_train.value_counts().min()) if classes else 5
+        cv = (StratifiedKFold if classes else KFold)(n_splits=folds, shuffle=True, random_state=SEED)
+        X_cv = X_train.sample(min(len(X_train), CV_ROWS), random_state=SEED)
 
-    # -----------------------------
-    # Safe CV generator
-    # -----------------------------
-    def get_cv(self, y: pd.Series, max_splits=5):
-        min_class = y.value_counts().min()
+        scores = {}
+        for name, make in MODELS[task].items():
+            pipeline = Pipeline([("prepare", FeatureEngineer.preprocessor(X)), ("model", make())])
+            scores[name] = float(np.mean(cross_val_score(pipeline, X_cv, y_train[X_cv.index], cv=cv, scoring=scoring)))
+        best = max(scores, key=scores.get)
+        model = Pipeline([("prepare", FeatureEngineer.preprocessor(X)), ("model", MODELS[task][best]())]).fit(X_train, y_train)
+        baseline = (DummyClassifier() if classes else DummyRegressor()).fit(X_train, y_train).predict(X_test)
+        predicted = model.predict(X_test)
 
-        if min_class < 2:
-            return None
-
-        n_splits = min(max_splits, min_class)
-
-        if n_splits < 2:
-            return None
-
-        return StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
-
-    # -----------------------------
-    # Train model
-    # -----------------------------
-    def train(self, X: pd.DataFrame, y: pd.Series):
-        self.task_type = self.detect_task(y)
-
-        X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=0.2, random_state=42
-        )
-
-        # -------------------------
-        # Model selection
-        # -------------------------
-        if self.task_type == "classification":
-            self.model = RandomForestClassifier(n_estimators=100, random_state=42)
-        else:
-            self.model = RandomForestRegressor(n_estimators=100, random_state=42)
-
-        # -------------------------
-        # Fit model
-        # -------------------------
-        self.model.fit(X_train, y_train)
-
-        # -------------------------
-        # Predictions
-        # -------------------------
-        y_pred = self.model.predict(X_test)
-
-        # -------------------------
-        # Metrics
-        # -------------------------
-        if self.task_type == "classification":
+        if classes:
             metrics = {
-                "accuracy": accuracy_score(y_test, y_pred),
-                "f1_score": f1_score(y_test, y_pred, average="weighted"),
+                "accuracy": accuracy_score(y_test, predicted),
+                "baseline_accuracy": accuracy_score(y_test, baseline),
+                "f1_score": f1_score(y_test, predicted, average="weighted"),
             }
+            if y.nunique() == 2:
+                metrics["roc_auc"] = roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])
         else:
             metrics = {
-                "rmse": np.sqrt(mean_squared_error(y_test, y_pred)),
-                "r2_score": r2_score(y_test, y_pred),
+                "r2_score": r2_score(y_test, predicted),
+                "rmse": root_mean_squared_error(y_test, predicted),
+                "baseline_rmse": root_mean_squared_error(y_test, baseline),
             }
-
-        # -------------------------
-        # Cross-validation (SAFE)
-        # -------------------------
-        cv = self.get_cv(y)
-
-        if cv is not None:
-            try:
-                scores = cross_val_score(self.model, X, y, cv=cv)
-                metrics["cv_score"] = float(np.mean(scores))
-            except Exception:
-                metrics["cv_score"] = None
-        else:
-            metrics["cv_score"] = None
-
-        return {
-            "model": self.model,
-            "metrics": metrics,
-            "task_type": self.task_type
+        metrics = {k: float(v) for k, v in metrics.items()} | {
+            "cv_score": scores[best], "cv_measure": scoring, "best_model": best, "models": scores, "test_rows": len(y_test), "task_type": task,
         }
+        return {"model": model, "metrics": metrics, "task_type": task, "X_test": X_test, "predicted": predicted}

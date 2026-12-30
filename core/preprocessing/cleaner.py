@@ -1,79 +1,32 @@
-# core/preprocessing/cleaner.py
-
-from typing import Dict
 import pandas as pd
-import numpy as np
 
 
 class DataCleaner:
-    """Handles data cleaning: duplicates, missing values, type detection."""
+    """Removes repeated rows and useless columns, and finds the dates. Gaps are filled later, inside the model pipeline."""
 
-    def clean(self, df: pd.DataFrame) -> pd.DataFrame:
-        df = df.copy()
+    def clean(self, df: pd.DataFrame, target: str) -> tuple[pd.DataFrame, dict]:
+        """Returns the clean table, and a report on the data as it was uploaded."""
+        if target not in df.columns:
+            raise ValueError(f"Target column '{target}' not found in dataset")
+        quality = {
+            "num_rows": len(df),
+            "num_columns": len(df.columns),
+            "duplicate_rows": int(df.duplicated().sum()),
+            "missing_values": {c: int(n) for c, n in df.isna().sum().items()},
+            "rows_without_target": int(df[target].isna().sum()),
+        }
+        # A row without an answer cannot teach or test the model, so it is left out and never guessed
+        df = df.drop_duplicates().dropna(subset=[target]).dropna(axis=1, how="all").reset_index(drop=True)
+        for column in df.columns.drop(target):
+            df[column] = self._as_dates(df[column])
+        return df, quality
 
-        df = self._remove_duplicates(df)
-        column_types = self._detect_column_types(df)
-        df = self._handle_missing_values(df, column_types)
-        df = self._fix_dtypes(df, column_types)
-
-        return df
-
-    def _remove_duplicates(self, df: pd.DataFrame) -> pd.DataFrame:
-        return df.drop_duplicates()
-
-    def _detect_column_types(self, df: pd.DataFrame) -> Dict[str, str]:
-        column_types = {}
-
-        for col in df.columns:
-            if pd.api.types.is_numeric_dtype(df[col]):
-                column_types[col] = "numerical"
-
-            elif pd.api.types.is_datetime64_any_dtype(df[col]):
-                column_types[col] = "datetime"
-
-            else:
-                unique_ratio = df[col].nunique() / len(df)
-
-                if unique_ratio < 0.05:
-                    column_types[col] = "categorical"
-                else:
-                    column_types[col] = "text"
-
-        return column_types
-
-    def _handle_missing_values(
-        self, df: pd.DataFrame, column_types: Dict[str, str]
-    ) -> pd.DataFrame:
-
-        for col, col_type in column_types.items():
-
-            if df[col].isnull().sum() == 0:
-                continue
-
-            if col_type == "numerical":
-                df[col] = df[col].fillna(df[col].median())
-
-            elif col_type == "categorical":
-                df[col] = df[col].fillna(df[col].mode()[0])
-
-            elif col_type == "datetime":
-                df[col] = df[col].ffill().bfill()
-
-            else:  # text
-                df[col] = df[col].fillna("unknown")
-
-        return df
-
-    def _fix_dtypes(
-        self, df: pd.DataFrame, column_types: Dict[str, str]
-    ) -> pd.DataFrame:
-
-        for col, col_type in column_types.items():
-
-            if col_type == "datetime":
-                df[col] = pd.to_datetime(df[col], errors="coerce")
-
-            elif col_type == "numerical":
-                df[col] = pd.to_numeric(df[col], errors="coerce")
-
-        return df
+    @staticmethod
+    def _as_dates(column: pd.Series) -> pd.Series:
+        if pd.api.types.is_numeric_dtype(column) or pd.api.types.is_datetime64_any_dtype(column):
+            return column
+        text = column.dropna().astype(str)
+        if text.empty or not text.str.contains(r"\d{1,4}[-/. ]\w+[-/. ]\d{1,4}", regex=True).mean() > 0.8:
+            return column
+        dates = pd.to_datetime(column.astype("string"), errors="coerce", format="mixed", dayfirst=not text.str.match(r"\d{4}").all())
+        return dates if dates.notna().sum() >= 0.8 * len(text) else column

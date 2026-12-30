@@ -1,32 +1,16 @@
-# reporting/html_generator.py
+from pathlib import Path
 
-from typing import Dict, Any
 from jinja2 import Environment, FileSystemLoader
-import os
+
+TEMPLATES = Path(__file__).parent / "templates"
 
 
 class HTMLReportGenerator:
-    """Generates HTML report using Jinja2 templates."""
+    """One HTML file with its styles inside, so it looks the same after it is downloaded or mailed."""
 
-    def __init__(self, template_dir: str = "reporting/templates"):
-        self.env = Environment(
-            loader=FileSystemLoader(template_dir),
-            autoescape=True
-        )
-
-    def generate(
-        self,
-        report_data: Dict[str, Any],
-        output_path: str = "data/outputs/report.html"
-    ) -> str:
-
-        template = self.env.get_template("report.html")
-
-        html_content = template.render(report=report_data)
-
-        os.makedirs(os.path.dirname(output_path), exist_ok=True)
-
-        with open(output_path, "w", encoding="utf-8") as f:
-            f.write(html_content)
-
-        return output_path
+    def generate(self, report: dict, output_path: str = "data/outputs/report.html") -> str:
+        page = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True).get_template("report.html")
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page.render(report=report, styles=(TEMPLATES / "styles.css").read_text(encoding="utf-8")), encoding="utf-8")
+        return str(path)

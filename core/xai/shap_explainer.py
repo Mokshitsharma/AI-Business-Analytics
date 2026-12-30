@@ -1,81 +1,32 @@
-# core/xai/shap_explainer.py
-
-from typing import Dict, Any
 import numpy as np
 import pandas as pd
 import shap
 
 
 class ShapExplainer:
-    """Generates SHAP-based model explanations."""
+    """How much each column of the uploaded table moves the prediction, measured with SHAP on rows the model never saw."""
 
-    def __init__(self, sample_size: int = 100):
+    def __init__(self, sample_size: int = 200):
         self.sample_size = sample_size
 
-    def explain(
-        self, model: Any, X: pd.DataFrame
-    ) -> Dict[str, Any]:
+    def explain(self, pipeline, X: pd.DataFrame) -> dict:
+        X = X.sample(min(self.sample_size, len(X)), random_state=42)
+        prepare, model = pipeline["prepare"], pipeline["model"]
+        rows = prepare.transform(X)
+        if hasattr(model, "coef_"):
+            values = shap.LinearExplainer(model, shap.maskers.Independent(rows, max_samples=len(rows))).shap_values(rows)
+        else:
+            values = shap.TreeExplainer(model).shap_values(rows, check_additivity=False)
+        values = np.asarray(values)
+        if values.ndim == 2:
+            values = values[:, :, None]  # rows, features, classes
 
-        X_sample = self._sample_data(X)
-
-        explainer = shap.Explainer(model, X_sample)
-        # Random forests can trip SHAP's additivity check due to floating-point
-        # summation order; the resulting values are still valid for reporting.
-        shap_values = explainer(X_sample, check_additivity=False)
-
-        global_importance = self._global_feature_importance(
-            shap_values, X_sample.columns
-        )
-
-        local_explanations = self._local_explanations(
-            shap_values, X_sample
-        )
-
-        return {
-            "global_importance": global_importance,
-            "local_explanations": local_explanations,
+        # "contract_Monthly" and "contract_Annual" are one column for the reader
+        source = [name.split("__", 1)[1] for name in prepare.get_feature_names_out()]
+        columns = sorted(X.columns, key=len, reverse=True)
+        source = [name if name in X.columns else next(c for c in columns if name.startswith(f"{c}_")) for name in source]
+        importance = {
+            column: float(np.abs(values[:, [i for i, s in enumerate(source) if s == column], :].sum(axis=1)).mean())
+            for column in dict.fromkeys(source)
         }
-
-    def _sample_data(self, X: pd.DataFrame) -> pd.DataFrame:
-        if len(X) > self.sample_size:
-            return X.sample(self.sample_size, random_state=42)
-        return X
-
-    def _global_feature_importance(
-        self, shap_values, feature_names
-    ) -> Dict[str, float]:
-
-        values = np.abs(shap_values.values)
-
-        if values.ndim == 3:  # multiclass: (samples, features, classes)
-            values = values.mean(axis=2)
-
-        values = values.mean(axis=0)
-
-        return {
-            feature: float(importance)
-            for feature, importance in zip(feature_names, values)
-        }
-
-    def _local_explanations(
-        self, shap_values, X_sample: pd.DataFrame
-    ) -> Dict[str, Any]:
-
-        explanations = []
-
-        for i in range(min(5, len(X_sample))):
-            row = shap_values.values[i]
-
-            if row.ndim == 2:  # multiclass: (features, classes)
-                row = row.mean(axis=1)
-
-            explanations.append({
-                "prediction_index": int(i),
-                "feature_values": X_sample.iloc[i].to_dict(),
-                "shap_values": {
-                    feature: float(val)
-                    for feature, val in zip(X_sample.columns, row)
-                }
-            })
-
-        return explanations
+        return {"global_importance": dict(sorted(importance.items(), key=lambda item: -item[1])), "rows_explained": len(X)}

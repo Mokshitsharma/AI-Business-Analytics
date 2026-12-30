@@ -34,7 +34,7 @@ def health_check():
             "core.insights.generator", fromlist=["InsightGenerator"]
         )),
         "reporter": _module_ok(lambda: __import__(
-            "reporting.report_builder", fromlist=["ReportBuilder"]
+            "reporting.html_generator", fromlist=["HTMLReportGenerator"]
         )),
         "llm": _module_ok(lambda: __import__(
             "llm.client", fromlist=["LLMClient"]

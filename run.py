@@ -26,13 +26,11 @@ def main():
 
     args = parser.parse_args()
 
-    config = {}
-
     # Step 1: Load data
     df = load_dataset(args.file)
 
     # Step 2: Run pipeline
-    pipeline = Pipeline(config)
+    pipeline = Pipeline()
     results = pipeline.run(df, args.target)
 
     report_data = results["report"]

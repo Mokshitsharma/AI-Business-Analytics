@@ -1,26 +1,23 @@
-# core/eda/analyzer.py
+from typing import Any
 
-from typing import Dict, Any
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 
 class EDAAnalyzer:
     """Performs exploratory data analysis and returns structured insights."""
 
-    def analyze(self, df: pd.DataFrame) -> Dict[str, Any]:
+    def analyze(self, df: pd.DataFrame) -> dict[str, Any]:
         return {
             "summary_stats": self._summary_statistics(df),
             "correlations": self._correlation_analysis(df),
             "distributions": self._distribution_analysis(df),
-            "trends": self._trend_detection(df),
-            "data_quality": self._data_quality_report(df),
         }
 
-    def _summary_statistics(self, df: pd.DataFrame) -> Dict[str, Any]:
+    def _summary_statistics(self, df: pd.DataFrame) -> dict[str, Any]:
         return df.describe(include="all").to_dict()
 
-    def _correlation_analysis(self, df: pd.DataFrame) -> Dict[str, Any]:
+    def _correlation_analysis(self, df: pd.DataFrame) -> dict[str, Any]:
         numeric_df = df.select_dtypes(include=np.number)
 
         if numeric_df.empty:
@@ -35,7 +32,7 @@ class EDAAnalyzer:
 
     def _get_high_correlations(
         self, corr_matrix: pd.DataFrame, threshold: float = 0.7
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
 
         high_corr = {}
 
@@ -49,7 +46,7 @@ class EDAAnalyzer:
 
         return high_corr
 
-    def _distribution_analysis(self, df: pd.DataFrame) -> Dict[str, Any]:
+    def _distribution_analysis(self, df: pd.DataFrame) -> dict[str, Any]:
         distributions = {}
 
         numeric_cols = df.select_dtypes(include=np.number).columns
@@ -64,32 +61,3 @@ class EDAAnalyzer:
             }
 
         return distributions
-
-    def _trend_detection(self, df: pd.DataFrame) -> Dict[str, Any]:
-        trends = {}
-
-        datetime_cols = df.select_dtypes(include=["datetime64[ns]"]).columns
-        numeric_cols = df.select_dtypes(include=np.number).columns
-
-        for dt_col in datetime_cols:
-            df_sorted = df.sort_values(by=dt_col)
-
-            for num_col in numeric_cols:
-                rolling_mean = (
-                    df_sorted[num_col].rolling(window=5).mean().dropna()
-                )
-
-                if not rolling_mean.empty:
-                    trend = rolling_mean.iloc[-1] - rolling_mean.iloc[0]
-
-                    trends[f"{num_col}_over_{dt_col}"] = float(trend)
-
-        return trends
-
-    def _data_quality_report(self, df: pd.DataFrame) -> Dict[str, Any]:
-        return {
-            "missing_values": df.isnull().sum().to_dict(),
-            "duplicate_rows": int(df.duplicated().sum()),
-            "num_rows": int(df.shape[0]),
-            "num_columns": int(df.shape[1]),
-        }

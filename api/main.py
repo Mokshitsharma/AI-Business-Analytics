@@ -4,12 +4,12 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.routers import health, jobs, report, upload
-from configs.settings import ENVIRONMENT, OUTPUTS_DIR, UPLOADS_DIR
+from configs.settings import ENVIRONMENT
 
 app = FastAPI(
     title="AI Business Analytics API",
@@ -20,16 +20,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def _ensure_dirs() -> None:
-    for d in (UPLOADS_DIR, OUTPUTS_DIR):
-        Path(d).mkdir(parents=True, exist_ok=True)
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -55,6 +48,12 @@ app.include_router(report.router, tags=["analysis"])
 @app.get("/meta")
 def meta():
     return {"environment": ENVIRONMENT, "service": "ai-business-analytics"}
+
+
+@app.get("/sample")
+def sample():
+    """Generated example data (scripts/generate_mock_data.py) for a first try."""
+    return FileResponse(Path(__file__).parents[1] / "data/samples/customer_churn.csv", filename="customer_churn.csv")
 
 
 # Static frontend (built separately). Mounted last so it never shadows the API.

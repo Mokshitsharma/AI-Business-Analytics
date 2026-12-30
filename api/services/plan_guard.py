@@ -37,33 +37,24 @@ PLAN_LIMITS = {
 }
 
 
-def get_plan(request: Request) -> str:
+def get_caller(request: Request) -> tuple[str, str]:
     """
-    Resolves the caller's plan.
-    In development, every request is treated as "pro" so the full
-    feature set can be exercised without a real auth/billing system.
-    In production, the plan is read from a "plan" claim on a bearer JWT,
-    falling back to "free" if the token is missing or invalid.
+    The caller's plan and identity. In development everybody is "pro". In production both come from a signed
+    token ("plan" and "sub"); without a valid one the caller is "free" and known by their address.
     """
-
     if ENVIRONMENT != "production":
-        return "pro"
+        return "pro", "developer"
 
-    auth_header = request.headers.get("Authorization", "")
-
-    if not auth_header.startswith("Bearer "):
-        return "free"
-
-    token = auth_header.removeprefix("Bearer ").strip()
-
+    visitor = "free", request.client.host if request.client else "unknown"
+    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+    if scheme != "Bearer" or not JWT_SECRET:  # an empty secret would accept anybody's token
+        return visitor
     try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        plan = payload.get("plan", "free")
-    except jwt.PyJWTError as exc:
-        logger.warning("JWT verification failed: %s", exc)
-        return "free"
-
-    return plan if plan in PLAN_LIMITS else "free"
+        claims = jwt.decode(token.strip(), JWT_SECRET, algorithms=["HS256"], options={"require": ["sub", "exp"]})
+    except jwt.PyJWTError as error:
+        logger.warning("Token refused: %s", error)
+        return visitor
+    return (claims["plan"] if claims.get("plan") in PLAN_LIMITS else "free"), str(claims["sub"])
 
 
 def check_row_limit(df: pd.DataFrame, plan: str) -> None:

@@ -1,104 +1,63 @@
-<!-- reporting/templates/report.html -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>AI Business Analytics Report</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What drives {{ report.target_column }}</title>
+<style>{{ styles | safe }}</style>
 </head>
 <body>
-
+{% macro findings(title, items) %}{% if items %}
+<h3>{{ title }}</h3>
+<ul>{% for item in items[:10] %}<li>{{ item }}</li>{% endfor %}</ul>
+{% endif %}{% endmacro %}
+{% macro row(label, value, percent=false) %}{% if value is defined %}
+<tr><th>{{ label }}</th><td>{{ "%.1f%%" | format(value * 100) if percent else "{:,.3f}".format(value) if value is float else value }}</td></tr>
+{% endif %}{% endmacro %}
 <div class="container">
+<h1>What drives {{ report.target_column }}</h1>
+<p class="summary">{{ report.executive_summary }}</p>
 
-    <h1>📊 AI Business Analytics Report</h1>
+<h2>Model</h2>
+{% set m = report.metrics %}
+<table>
+{{ row("Best model", m.best_model) }}
+{{ row("Accuracy", m.accuracy, true) }}
+{{ row("Accuracy when always guessing the most common answer", m.baseline_accuracy, true) }}
+{{ row("ROC-AUC", m.roc_auc) }}
+{{ row("F1 (weighted)", m.f1_score) }}
+{{ row("R²", m.r2_score) }}
+{{ row("Typical error (RMSE)", m.rmse) }}
+{{ row("Typical error when always guessing the average", m.baseline_rmse) }}
+{{ row("Rows used for the test", m.test_rows) }}
+</table>
+<h3>Models compared (cross-validation)</h3>
+<table>{% for name, score in m.models | dictsort(by="value", reverse=true) %}{{ row(name, score) }}{% endfor %}</table>
 
-    <!-- Executive Summary -->
-    <section>
-        <h2>Executive Summary</h2>
-        <p>{{ report.executive_summary }}</p>
-    </section>
+{% set drivers = report.explanations.global_importance %}
+{% if drivers %}
+<h2>What drives the prediction</h2>
+{% set top = drivers.values() | max %}
+{% for name, value in (drivers.items() | list)[:8] %}
+<div class="bar"><span>{{ name }}</span><i style="width: {{ (60 * value / top) | round(1) if top else 0 }}%"></i></div>
+{% endfor %}
+{% endif %}
 
-    <!-- Metrics -->
-    <section>
-        <h2>Model Performance</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Metric</th>
-                    <th>Value</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for key, value in report.metrics.items() %}
-                <tr>
-                    <td>{{ key }}</td>
-                    <td>{{ value }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </section>
+<h2>Findings</h2>
+{{ findings("Differences between groups", report.insights.segments) }}
+{{ findings("Trends", report.insights.trends) }}
+{{ findings("Unusual values", report.insights.anomalies) }}
+{% if not (report.insights.segments or report.insights.trends or report.insights.anomalies) %}<p>No difference, trend or unusual value stood out from chance.</p>{% endif %}
 
-    <!-- Insights -->
-    <section>
-        <h2>Key Insights</h2>
-
-        <h3>Trends</h3>
-        <ul>
-            {% for item in report.insights.trends %}
-            <li>{{ item }}</li>
-            {% endfor %}
-        </ul>
-
-        <h3>Anomalies</h3>
-        <ul>
-            {% for item in report.insights.anomalies %}
-            <li>{{ item }}</li>
-            {% endfor %}
-        </ul>
-
-        <h3>Segments</h3>
-        <ul>
-            {% for item in report.insights.segments %}
-            <li>{{ item }}</li>
-            {% endfor %}
-        </ul>
-    </section>
-
-    <!-- EDA -->
-    <section>
-        <h2>EDA Highlights</h2>
-
-        <h3>Data Quality</h3>
-        <pre>{{ report.eda.data_quality }}</pre>
-
-        <h3>High Correlations</h3>
-        <pre>{{ report.eda.correlations.high_correlations }}</pre>
-    </section>
-
-    <!-- XAI -->
-    <section>
-        <h2>Feature Importance</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Feature</th>
-                    <th>Importance</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for key, value in report.explanations.global_importance.items() %}
-                <tr>
-                    <td>{{ key }}</td>
-                    <td>{{ value }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </section>
-
+<h2>Data</h2>
+{% set q = report.eda.data_quality %}
+<table>
+{{ row("Rows uploaded", q.num_rows) }}
+{{ row("Repeated rows removed", q.duplicate_rows) }}
+{{ row("Rows left out because the target was empty", q.rows_without_target) }}
+{{ row("Empty cells", q.missing_values.values() | sum) }}
+</table>
+{% if report.columns_not_used %}<p>Not used: {% for c, why in report.columns_not_used.items() %}{{ c }} ({{ why }}){{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
 </div>
-
 </body>
 </html>

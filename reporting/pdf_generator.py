@@ -1,51 +1,58 @@
-# reporting/pdf_generator.py
+from pathlib import Path
+from xml.sax.saxutils import escape
 
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.graphics.shapes import Drawing, Rect, String
+from reportlab.lib.colors import HexColor
 from reportlab.lib.styles import getSampleStyleSheet
-from typing import Dict, Any
-import os
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
+
+LABELS = {
+    "best_model": "Best model", "accuracy": "Accuracy", "baseline_accuracy": "Accuracy when always guessing the most common answer",
+    "f1_score": "F1 (weighted)", "roc_auc": "ROC-AUC", "r2_score": "R²", "rmse": "Typical error (RMSE)",
+    "baseline_rmse": "Typical error when always guessing the average", "test_rows": "Rows used for the test",
+}
+
+
+def text(value) -> str:
+    """The built-in PDF fonts know Western characters only."""
+    value = f"{value:,.3f}" if isinstance(value, float) else str(value)
+    return escape(value.replace("₹", "Rs ").encode("cp1252", "replace").decode("cp1252"))
 
 
 class PDFReportGenerator:
-    """Generates PDF report using ReportLab (no external deps)."""
-
-    def generate(
-        self,
-        report_data: Dict[str, Any],
-        output_path: str = "data/outputs/report.pdf"
-    ) -> str:
-
-        os.makedirs(os.path.dirname(output_path), exist_ok=True)
-
-        doc = SimpleDocTemplate(output_path)
+    def generate(self, report: dict, output_path: str = "data/outputs/report.pdf") -> str:
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         styles = getSampleStyleSheet()
+        story = []
 
-        content = []
+        def add(content, style="BodyText"):
+            story.append(Paragraph(text(content), styles[style]))
 
-        # Title
-        content.append(Paragraph("AI Business Analytics Report", styles["Title"]))
-        content.append(Spacer(1, 12))
+        add(f"What drives {report['target_column']}", "Title")
+        for line in report["executive_summary"].splitlines():
+            add(line) if line.strip() else story.append(Spacer(1, 6))
 
-        # Summary
-        content.append(Paragraph("Executive Summary", styles["Heading2"]))
-        content.append(Paragraph(report_data["executive_summary"], styles["BodyText"]))
-        content.append(Spacer(1, 12))
+        add("Model", "Heading2")
+        metrics = report["metrics"]
+        story.append(Table([[label, text(metrics[key])] for key, label in LABELS.items() if key in metrics], hAlign="LEFT"))
+        add("Models compared (cross-validation)", "Heading3")
+        for name, score in sorted(metrics["models"].items(), key=lambda item: -item[1]):
+            add(f"{name}: {score:.3f}")
 
-        # Metrics
-        content.append(Paragraph("Metrics", styles["Heading2"]))
-        for k, v in report_data["metrics"].items():
-            content.append(Paragraph(f"{k}: {v}", styles["BodyText"]))
-        content.append(Spacer(1, 12))
+        drivers = list(report["explanations"].get("global_importance", {}).items())[:8]
+        if drivers:
+            add("What drives the prediction", "Heading2")
+            chart, top = Drawing(440, 18 * len(drivers)), drivers[0][1] or 1
+            for i, (name, value) in enumerate(drivers):
+                y = 18 * (len(drivers) - 1 - i)
+                chart.add(String(0, y + 4, name.encode("cp1252", "replace").decode("cp1252")[:30], fontSize=9))
+                chart.add(Rect(170, y + 2, 260 * value / top, 10, fillColor=HexColor("#1f8a7a"), strokeWidth=0))
+            story.append(chart)
 
-        # Insights
-        content.append(Paragraph("Insights", styles["Heading2"]))
-        for section, items in report_data["insights"].items():
-            content.append(Paragraph(section, styles["Heading3"]))
-            if isinstance(items, list):
-                for item in items:
-                    content.append(Paragraph(f"- {item}", styles["BodyText"]))
-        content.append(Spacer(1, 12))
-
-        doc.build(content)
-
+        for kind, items in report["insights"].items():
+            if items:
+                add(kind.capitalize(), "Heading2")
+                for item in items[:10]:
+                    add(f"• {item}")
+        SimpleDocTemplate(output_path, title=f"What drives {report['target_column']}").build(story)
         return output_path

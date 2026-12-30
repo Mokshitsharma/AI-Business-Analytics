@@ -76,3 +76,9 @@ pre {
     overflow-x: auto;
     font-size: 0.9em;
 }
+.summary { white-space: pre-line; }
+table th { width: 60%; font-weight: normal; }
+.bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.bar span { width: 35%; }
+.bar i { height: 12px; background: #1f8a7a; border-radius: 3px; }
+@media print { body { background: #fff; } .container { box-shadow: none; margin: 0; } }

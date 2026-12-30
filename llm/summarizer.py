@@ -1,69 +1,37 @@
-# llm/summarizer.py
-
-from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Dict, Optional
-
 from llm.client import LLMClient
 from llm.prompt_templates import build_summary_prompt
+from utils.logger import get_logger
 
-# Hard wall-clock cap on producing the executive summary. If the LLM call
-# hangs or errors, the report still ships with a structured fallback.
-_SUMMARY_DEADLINE_SECONDS = 30
-_executor = ThreadPoolExecutor(max_workers=2)
+logger = get_logger(__name__)
 
 
 class LLMSummarizer:
-    """Generates an executive summary using an LLM, with a safe fallback."""
+    """The executive summary: from Gemini, or from the measured findings when Gemini is not available."""
 
-    def __init__(self):
-        # Created lazily so a missing/invalid API key never breaks report
-        # assembly - it just falls back to the structured summary.
-        self._client: Optional[LLMClient] = None
-
-    def _get_client(self) -> LLMClient:
-        if self._client is None:
-            self._client = LLMClient()
-        return self._client
-
-    def summarize(self, context: Dict[str, Any]) -> str:
-        prompt = build_summary_prompt(context)
-
+    def summarize(self, report: dict) -> str:
         try:
-            future = _executor.submit(self._get_client().generate, prompt)
-            return future.result(timeout=_SUMMARY_DEADLINE_SECONDS).strip()
-        except Exception:
-            return self._fallback_summary(context)
+            if text := LLMClient().generate(build_summary_prompt(report)):
+                return text
+        except Exception as error:
+            logger.info("Summary written without Gemini: %s", error)
+        return self.plain_summary(report)
 
-    def _fallback_summary(self, context: Dict[str, Any]) -> str:
-        """Concise, readable summary used when the LLM is unavailable."""
-        metrics = context.get("metrics", {}) or {}
-        insights = context.get("insights", {}) or {}
-
-        task = metrics.get("task_type", "model")
-        if "accuracy" in metrics:
-            headline = f"accuracy of {metrics['accuracy']:.1%}"
-        elif "r2_score" in metrics:
-            headline = f"an R² of {metrics['r2_score']:.2f}"
+    @staticmethod
+    def plain_summary(report: dict) -> str:
+        m, target = report["metrics"], report["target_column"]
+        if report["task_type"] == "classification":
+            better = m["accuracy"] > m["baseline_accuracy"] or m.get("roc_auc", 0) > 0.6
+            result = f"is right for {m['accuracy']:.0%} of the {m['test_rows']} rows it had never seen; always guessing the most common answer gives {m['baseline_accuracy']:.0%}"
         else:
-            headline = "the metrics below"
-
-        lines = [
-            f"A {task} model was trained and reached {headline}. "
-            "The AI executive summary is unavailable right now, so this is a "
-            "structured recap of the findings.",
-        ]
-
-        def _bullets(title: str, items: Any, limit: int = 4) -> None:
-            if isinstance(items, list) and items:
-                lines.append("")
-                lines.append(f"{title}:")
-                for item in items[:limit]:
-                    lines.append(f"  • {item}")
-                if len(items) > limit:
-                    lines.append(f"  • …and {len(items) - limit} more")
-
-        _bullets("Trends", insights.get("trends"))
-        _bullets("Anomalies", insights.get("anomalies"))
-        _bullets("Segments", insights.get("segments"))
-
-        return "\n".join(lines)
+            better = m["r2_score"] > 0.05
+            result = f"explains {max(m['r2_score'], 0):.0%} of the differences in {target} on {m['test_rows']} rows it had never seen"
+        lines = [f"{m['best_model']} was the best of {len(m['models'])} models. It {result}."]
+        if better and m.get("roc_auc") and m["accuracy"] <= m["baseline_accuracy"]:
+            lines.append(f"Use it to rank rows, not for a yes or no: it puts the right one of two rows first {m['roc_auc']:.0%} of the time.")
+        if not better:
+            lines.append(f"The other columns do not predict {target} well, so do not base decisions on this model.")
+        drivers = list(report["explanations"].get("global_importance", {}))[:3]
+        if drivers and better:
+            lines.append(f"The columns most linked with {target}: {', '.join(drivers)}.")
+        findings = [text for kind in ("segments", "trends", "anomalies") for text in report["insights"][kind][:3]]
+        return "\n".join(lines + ([""] + [f"• {text}" for text in findings] if findings else []))

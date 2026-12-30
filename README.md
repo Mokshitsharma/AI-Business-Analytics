@@ -10,7 +10,9 @@
 </div>
 
 <!-- headline -->
-- One upload gives a trained model, SHAP drivers, business insights and an HTML + PDF report
+- One upload compares **3 models**, tests the best on unseen rows and explains it with SHAP, in an HTML + PDF report
+- On the sample sales data: **R² 0.98**, typical error 675 against 4,616 for guessing the average
+- **24** automated tests for the analysis and the API
 
 [**Research notes**](docs/RESEARCH_NOTES.md)
 <!-- /headline -->
@@ -23,20 +25,19 @@ specialist work.
 
 ## Solution
 
-Upload a CSV or Excel file and pick the column to predict. The pipeline cleans the data, explores it, trains a
-model, explains it with SHAP, finds trends and anomalies, and writes an executive summary with Gemini, all
-packed into an HTML and PDF report. It runs from the command line or as a FastAPI web app with background jobs.
+Upload a CSV, Excel or JSON file and pick the column to predict. The app cleans the data, compares three models,
+explains the best one with SHAP, finds trends, group differences and unusual values, and writes an executive summary
+with Gemini. Everything is packed into an HTML and a PDF report. It runs as a FastAPI web app or from the command line.
 
 ## ✨ Highlights
 
-- Cleaning, EDA and feature engineering
-- Automatic model training with SHAP explanations
-- AI-written executive summary in an HTML and PDF report
-
-<!-- body -->
-Upload a business dataset (CSV/XLSX) and get an automated ML analysis: data
-cleaning, EDA, model training, SHAP explainability, business insights, and an
-AI-written executive summary — packaged into an HTML and PDF report.
+- **Fair scores**: models are chosen by cross-validation on the training rows, tested on rows they never saw, and always
+  shown next to simple guessing. Rows without a target value are left out, never guessed.
+- **Drivers people understand**: SHAP effects are added up per uploaded column, not per encoded feature.
+- **Findings, not noise**: a trend or a group difference is listed only when it is unlikely to be chance (p < 0.01).
+- **Works without an AI key**: the summary is then written from the measured findings.
+- **Built for real use**: jobs are kept in SQLite and survive a restart, a queue limits the load, the same file is not
+  analysed twice, uploads are deleted after the analysis, and plans come from signed tokens.
 
 ## Setup
 
@@ -52,8 +53,7 @@ Add your Gemini API key to `.env`:
 GOOGLE_API_KEY=your-key-here
 ```
 
-(If it's missing or the LLM call fails, the executive summary falls back to a
-structured plain-text summary instead of crashing.)
+The key is optional. Without it, the summary is written from the measured findings.
 
 ## Usage
 
@@ -71,27 +71,28 @@ Generates `data/outputs/report.html` and `data/outputs/report.pdf`.
 uvicorn api.main:app --reload
 ```
 
-Then open http://127.0.0.1:8000 — upload a file, pick the target column, watch
-the staged progress, and read / download the report. The same server exposes a
-JSON API:
+Then open http://127.0.0.1:8000. Upload a file (or use the sample data), pick the target column, watch the progress, and
+read or download the report. The same server has a JSON API, with docs at `/docs`:
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| `GET`  | `/health` | pipeline module health |
+| `POST` | `/columns` | columns and first rows of a file |
 | `POST` | `/upload` | multipart `file` + `target_column`; returns `job_id` |
 | `GET`  | `/jobs/{id}/status` | status + progress (0–100) |
 | `GET`  | `/jobs/{id}/result` | full report JSON once complete |
 | `GET`  | `/jobs/{id}/report/html` · `/report/pdf` | rendered report files |
+| `GET`  | `/health` | pipeline module health |
 
-Analysis runs in a background thread; poll `/jobs/{id}/status` until
-`complete`. In development every caller is treated as the `pro` plan; in
-production the plan is read from a `plan` claim on a bearer JWT
-(`api/services/plan_guard.py`).
+In development every caller has the `pro` plan. With `ENVIRONMENT=production`, the plan comes from the `plan` and `sub`
+claims of a signed token (`JWT_SECRET`), and callers without one get the `free` limits (`api/services/plan_guard.py`).
 
-### Legacy Streamlit app
+A small Streamlit version is in `app/main.py` (`streamlit run app/main.py`).
+
+### Tests
 
 ```bash
-streamlit run app/main.py
+pip install -r requirements-dev.txt
+pytest
 ```
 
 ### Sample data
@@ -104,28 +105,30 @@ Writes `data/samples/customer_churn.csv` (classification),
 `monthly_sales.csv` (regression) and `tiny_classification.csv` (small-data edge
 cases).
 
-## Pipeline
+## Architecture
 
-`core/pipeline.py` orchestrates:
+```
+core/preprocessing   repeated rows, dates, data quality of the uploaded file
+core/features        drops IDs and free text; imputing, scaling and encoding inside the model pipeline
+core/models          linear model vs random forest vs gradient boosting -> best by cross-validation -> test on unseen rows
+core/xai             SHAP effect of each column
+core/insights        trends over time, group differences, unusual values
+llm                  Gemini summary, or a summary from the findings
+reporting            HTML and PDF
+api                  FastAPI, SQLite job store, queue, plans, web page
+```
 
-1. **Clean** (`core/preprocessing/cleaner.py`) — dedupe, type detection, missing-value imputation
-2. **EDA** (`core/eda/analyzer.py`) — stats, correlations, distributions, data quality
-3. **Feature engineering** (`core/features/engineer.py`) — scaling + one-hot encoding
-4. **Train** (`core/models/trainer.py`) — auto classification/regression via RandomForest, with safe cross-validation for small datasets
-5. **Explain** (`core/xai/shap_explainer.py`) — SHAP global/local feature importance
-6. **Insights** (`core/insights/generator.py`) — trend, anomaly, and segment detection
-7. **Report** (`reporting/report_builder.py`) — assembles everything plus an LLM-generated executive summary (`llm/`), rendered to HTML/PDF (`reporting/`)
+**Tech stack:** Python, pandas, scikit-learn, SciPy, SHAP, FastAPI, SQLite, Jinja2, ReportLab, Google Gemini, PyJWT,
+Streamlit, pytest.
 
-## Tech stack
+## Results on the sample data
 
-Python, pandas, NumPy, scikit-learn, SHAP, FastAPI, Uvicorn, Jinja2, ReportLab, Google Gemini, PyJWT,
-Streamlit (legacy UI).
+| Dataset | Target | Best model | Result on unseen rows | Simple guessing |
+|---|---|---|---|---|
+| 900 sales orders | revenue | Gradient boosting | **R² 0.98**, typical error **675** | typical error 4,616 |
+| 1,200 customers | churned | Logistic regression | **ROC-AUC 0.72** | 0.50 |
 
-## Results
-
-- One upload produces a full report (`report.html` and `report.pdf`) with model scores, SHAP feature
-  importance and business insights.
-- If the Gemini call fails, the summary falls back to structured text instead of failing the job.
+The sample files are generated (`scripts/generate_mock_data.py`).
 
 ---
 

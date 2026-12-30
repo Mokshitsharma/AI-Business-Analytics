@@ -1,70 +1,55 @@
-# core/pipeline.py
+from collections.abc import Callable
 
 import pandas as pd
 
-from core.preprocessing.cleaner import DataCleaner
 from core.eda.analyzer import EDAAnalyzer
 from core.features.engineer import FeatureEngineer
-from core.models.trainer import ModelTrainer
-from core.xai.shap_explainer import ShapExplainer
 from core.insights.generator import InsightGenerator
-from reporting.report_builder import ReportBuilder
+from core.models.trainer import ModelTrainer
+from core.preprocessing.cleaner import DataCleaner
+from core.xai.shap_explainer import ShapExplainer
+from llm.summarizer import LLMSummarizer
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class Pipeline:
-    """
-    End-to-end pipeline:
-    Clean -> EDA -> Feature Engineer -> Train -> Explain -> Insights -> Report
-    """
+    """Clean -> explore -> compare models -> explain -> find insights -> write the summary."""
 
-    def __init__(self, config: dict = None):
-        self.config = config or {}
+    def run(self, df: pd.DataFrame, target_column: str, on_stage: Callable[[str], None] = lambda stage: None) -> dict:
+        on_stage("cleaning")
+        df, quality = DataCleaner().clean(df, target_column)
 
-        self.cleaner = DataCleaner()
-        self.eda_analyzer = EDAAnalyzer()
-        self.feature_engineer = FeatureEngineer()
-        self.trainer = ModelTrainer()
-        self.explainer = ShapExplainer()
-        self.insight_generator = InsightGenerator()
-        self.report_builder = ReportBuilder()
+        on_stage("analyzing")
+        eda = EDAAnalyzer().analyze(df) | {"data_quality": quality}
 
-        self.model = None
+        on_stage("modeling")
+        features = FeatureEngineer()
+        X, y = features.split(df, target_column)
+        trained = ModelTrainer().train(X, y)
 
-    def run(self, df: pd.DataFrame, target_column: str) -> dict:
-        # 1. Clean
-        df = self.cleaner.clean(df)
-
-        # 2. EDA
-        eda_results = self.eda_analyzer.analyze(df)
-
-        # 3. Feature engineering (splits X/y internally)
-        X, y = self.feature_engineer.transform(df, target_column)
-
-        # 4. Train
-        train_result = self.trainer.train(X, y)
-        self.model = train_result["model"]
-        metrics = train_result["metrics"]
-        metrics["task_type"] = train_result["task_type"]
-
-        # 5. Explainability (best-effort; must not break the report)
+        on_stage("explaining")
         try:
-            explanations = self.explainer.explain(self.model, X)
-        except Exception as exc:
-            explanations = {"error": str(exc)}
+            explanations = ShapExplainer().explain(trained["model"], trained["X_test"])
+        except Exception as error:  # the report is still useful without this part
+            logger.warning("SHAP explanation failed: %s", error)
+            explanations = {"error": str(error)}
 
-        # 6. Business insights
-        predictions = self.model.predict(X)
-        insights = self.insight_generator.generate(df, predictions)
+        on_stage("generating_insights")
+        insights = InsightGenerator().generate(df, target_column, trained["task_type"])
 
-        # 7. Final report (includes LLM executive summary)
-        report = self.report_builder.build(
-            eda_results=eda_results,
-            metrics=metrics,
-            insights=insights,
-            explanations=explanations,
-        )
-
-        return {
-            "model": self.model,
-            "report": report,
+        on_stage("generating_report")
+        report = {
+            "target_column": target_column,
+            "task_type": trained["task_type"],
+            "row_count": len(df),
+            "column_count": len(df.columns),
+            "columns_not_used": features.dropped,
+            "metrics": trained["metrics"],
+            "insights": insights,
+            "eda": eda,
+            "explanations": explanations,
         }
+        report["executive_summary"] = LLMSummarizer().summarize(report)
+        return {"model": trained["model"], "report": report}

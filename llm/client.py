@@ -1,35 +1,22 @@
 import os
-from typing import Optional
-import google.generativeai as genai
-from dotenv import load_dotenv, find_dotenv
 
+from dotenv import find_dotenv, load_dotenv
 
-# Automatically finds .env anywhere in project
 load_dotenv(find_dotenv())
-
-# Wall-clock cap on a single LLM request. Keeps the report stage from
-# hanging when the API key is invalid or the network is unavailable -
-# the caller (LLMSummarizer) then falls back to a structured summary.
-REQUEST_TIMEOUT_SECONDS = int(os.getenv("LLM_TIMEOUT_SECONDS", "20"))
 
 
 class LLMClient:
-    def __init__(self, model: Optional[str] = None):
-        api_key = os.getenv("GOOGLE_API_KEY")
+    """Gemini. Raises when there is no key, and the summarizer then writes the summary itself."""
 
-        if not api_key:
-            raise ValueError("GOOGLE_API_KEY NOT FOUND")
+    def __init__(self, model: str | None = None):
+        key = os.getenv("GOOGLE_API_KEY")
+        if not key:
+            raise ValueError("GOOGLE_API_KEY is not set")
+        from google import genai
 
-        genai.configure(api_key=api_key)
-
-        self.model = genai.GenerativeModel(
-            model or "gemini-flash-latest"
-        )
+        seconds = int(os.getenv("LLM_TIMEOUT_SECONDS", "20"))
+        self._client = genai.Client(api_key=key, http_options={"timeout": seconds * 1000})
+        self._model = model or os.getenv("GEMINI_MODEL", "gemini-flash-latest")
 
     def generate(self, prompt: str) -> str:
-        response = self.model.generate_content(
-            prompt,
-            generation_config={"temperature": 0.3},
-            request_options={"timeout": REQUEST_TIMEOUT_SECONDS},
-        )
-        return response.text.strip()
+        return (self._client.models.generate_content(model=self._model, contents=prompt, config={"temperature": 0.3}).text or "").strip()
