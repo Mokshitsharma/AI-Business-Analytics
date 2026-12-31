@@ -31,6 +31,7 @@
 {{ row("Half of the errors are smaller than", m.median_error) }}
 {{ row("Typical error when always guessing the average", m.baseline_rmse) }}
 {{ row("Rows used for the test", m.test_rows) }}
+{{ row("Tested on", m.tested_on) }}
 </table>
 <h3>Models compared (cross-validation)</h3>
 <table>{% for name, score in m.models | dictsort(by="value", reverse=true) %}{{ row(name, score) }}{% endfor %}</table>
@@ -41,6 +42,12 @@
 {% set top = drivers.values() | max %}
 {% for name, value in (drivers.items() | list)[:8] %}
 <div class="bar"><span>{{ name }}</span><i style="width: {{ (60 * value / top) | round(1) if top else 0 }}%"></i></div>
+{% endfor %}
+{% endif %}
+
+{% if report.forecast %}
+<h2>Sales next week</h2>
+{% for line in report.forecast.text %}<p>{{ line }}</p>
 {% endfor %}
 {% endif %}
 

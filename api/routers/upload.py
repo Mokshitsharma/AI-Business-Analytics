@@ -34,7 +34,7 @@ def upload_file(request: Request, file: UploadFile = File(...), target_column: s
     if limit >= 0 and job_store.used_this_month(owner) >= limit:
         raise HTTPException(403, {"error": f"The '{plan}' plan includes {limit} analyses in 30 days", "upgrade_to": "starter" if plan == "free" else "pro"})
     path, digest = save_upload(file, validate_file(file, plan))
-    digest = f"{digest}:{target_column}"
+    digest = f"{digest}:{target_column}:2"  # 2: reports made before the test on later rows and the forecast are not reused
     job_id = job_store.create_job(owner, plan, digest)
 
     known = job_store.find_result(digest)

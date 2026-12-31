@@ -11,8 +11,9 @@
 
 <!-- headline -->
 - One upload compares **3 models**, tests the best on unseen rows and explains it with SHAP, in an HTML + PDF report
-- On the sample sales data: **R² 0.98**, typical error 675 against 4,616 for guessing the average
-- **24** automated tests for the analysis and the API
+- On the sample sales data: **R² 0.98**, typical error 579 against 4,352 for guessing the average, tested on the latest 20% of orders
+- Tables with dates also get a **sales forecast for the next week**, with its error on earlier weeks
+- **102** automated tests
 
 [**Research notes**](docs/RESEARCH_NOTES.md)
 <!-- /headline -->
@@ -32,9 +33,11 @@ with Gemini. Everything is packed into an HTML and a PDF report. It runs as a Fa
 ## ✨ Highlights
 
 - **Fair scores**: models are chosen by cross-validation on the training rows, tested on rows they never saw, and always
-  shown next to simple guessing. Rows without a target value are left out, never guessed.
+  shown next to simple guessing. If the table has dates, the test rows are the latest ones. Rows without a target value are left out, never guessed.
 - **Drivers people understand**: SHAP effects are added up per uploaded column, not per encoded feature.
 - **Findings, not noise**: a trend or a group difference is listed only when it is unlikely to be chance (p < 0.01).
+- **Next week's sales**: from a date and a sales column (or quantity and price), with a range and an honest comparison with
+  "same as last week". It says so when the forecast does not help.
 - **Works without an AI key**: the summary is then written from the measured findings.
 - **Built for real use**: jobs are kept in SQLite and survive a restart, a queue limits the load, the same file is not
   analysed twice, uploads are deleted after the analysis, and plans come from signed tokens.
@@ -110,7 +113,8 @@ cases).
 ```
 core/preprocessing   repeated rows, dates, data quality of the uploaded file
 core/features        drops IDs and free text; imputing, scaling and encoding inside the model pipeline
-core/models          linear model vs random forest vs gradient boosting -> best by cross-validation -> test on unseen rows
+core/models          linear model vs random forest vs gradient boosting -> best by cross-validation -> test on unseen rows (the latest ones if there are dates)
+core/forecast        next week's sales, tested on the weeks before
 core/xai             SHAP effect of each column
 core/insights        trends over time, group differences, unusual values
 llm                  Gemini summary, or a summary from the findings
@@ -125,7 +129,7 @@ Streamlit, pytest.
 
 | Dataset | Target | Best model | Result on unseen rows | Simple guessing |
 |---|---|---|---|---|
-| 900 sales orders | revenue | Gradient boosting | **R² 0.98**, typical error **675** | typical error 4,616 |
+| 900 sales orders | revenue | Gradient boosting | **R² 0.98**, typical error **579** | typical error 4,352 |
 | 1,200 customers | churned | Logistic regression | **ROC-AUC 0.72** | 0.50 |
 
 The sample files are generated (`scripts/generate_mock_data.py`).

@@ -2,12 +2,11 @@
 One-week-ahead sales forecasts, tested by rolling forward in time.
 
 Every method is a function of (history, week): it gets only the weeks before the one it forecasts, so it cannot
-read the future. The app has no forecaster of its own; its three regression models (core/models/trainer.py) are
-candidates here, next to simple time-series rules.
+read the future. The app's three regression models (core/models/trainer.py) are candidates here, next to simple
+time-series rules. The rule that won, and what it is made of, is in core/forecast/weekly.py, where the app uses it.
 """
 
 import warnings
-from collections.abc import Callable
 from functools import partial
 
 import numpy as np
@@ -16,41 +15,15 @@ from joblib import Parallel, delayed
 from sklearn.pipeline import Pipeline
 
 from core.features.engineer import FeatureEngineer
+from core.forecast.weekly import YEAR, Method, average, interval_width, same_as_last_week, seasonal, year_ago_change  # noqa: F401
 from core.models.trainer import MODELS
 
-YEAR = 52
 HOLDOUT = 12
 WARM_UP = YEAR  # the first scored week has a year of history
-Method = Callable[[pd.Series, pd.Timestamp], float]
-
-
-def same_as_last_week(history: pd.Series, week: pd.Timestamp) -> float:
-    return float(history.iloc[-1])
-
-
-def average(history: pd.Series, week: pd.Timestamp, weeks: int = 4) -> float:
-    return float(history.iloc[-weeks:].mean())
 
 
 def smoothing(history: pd.Series, week: pd.Timestamp, alpha: float) -> float:
     return float(history.ewm(alpha=alpha, adjust=False).mean().iloc[-1])
-
-
-def year_ago_change(history: pd.Series, weeks: int, smooth: int = 1) -> float:
-    """Last year: the week to forecast, relative to the `weeks` weeks before it. 1 when that is not known."""
-    y, t = history.to_numpy(), len(history)
-    at = t - YEAR
-    if at < 1:
-        return 1.0
-    side = smooth // 2
-    before = y[max(0, at - weeks):at].mean()
-    now = y[max(0, at - side):at + side + 1].mean()  # at + side is still about 51 weeks ago
-    return float(np.clip(now / before, 0, 3)) if before > 0 else 1.0
-
-
-def seasonal(history: pd.Series, week: pd.Timestamp, weeks: int, strength: float, smooth: int) -> float:
-    """Recent level, moved the way last year moved. `strength` 0 ignores last year, 1 follows it fully."""
-    return average(history, week, weeks) * year_ago_change(history, weeks, smooth) ** strength
 
 
 def features(history: pd.Series, week: pd.Timestamp) -> dict[str, float]:
@@ -113,12 +86,6 @@ def rolling(methods: dict[str, Method], sales: pd.Series, start: int, jobs: int 
 
 def mae(actual: pd.Series, forecast: pd.Series) -> float:
     return float((actual - forecast).abs().mean())
-
-
-def interval_width(errors: pd.Series, level: float = 0.95) -> float:
-    """Half width of the forecast interval: the conformal quantile of earlier absolute errors."""
-    ordered = np.sort(errors.abs().to_numpy())
-    return float(ordered[min(int(np.ceil((len(ordered) + 1) * level)), len(ordered)) - 1])
 
 
 def bootstrap(errors: pd.DataFrame, model: str, base: str, block: int = 3, draws: int = 10_000, seed: int = 42) -> dict[str, list[float]]:

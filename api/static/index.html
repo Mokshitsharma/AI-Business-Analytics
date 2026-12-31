@@ -321,6 +321,11 @@
       <div class="card bars" id="shapBars"></div>
     </section>
 
+    <section class="block" id="forecastBlock">
+      <h2>Sales next week</h2>
+      <div class="card" style="padding: 20px 22px;"><svg id="forecastChart" viewBox="0 0 640 130" role="img" style="width:100%;display:block;margin-bottom:12px;"></svg><div id="forecastText" style="font-size: 14px; line-height: 1.6;"></div></div>
+    </section>
+
     <section class="block">
       <h2>Business insights</h2>
       <div class="insight-grid" id="insightGrid"></div>
@@ -544,7 +549,7 @@ async function loadReport(jobId) {
   if ("f1_score" in m) cells.push(["F1 (weighted)", fmtNum(m.f1_score)]);
   if ("r2_score" in m) cells.push(["R²", fmtNum(m.r2_score)], ["Typical error", fmtNum(m.rmse)], ["Half of the errors are below", fmtNum(m.median_error)], ["Always guessing the average", fmtNum(m.baseline_rmse)]);
   $("metricGrid").innerHTML = cells.map(([k, v]) => `<div class="card metric"><div class="k">${k}</div><div class="v"${k === "Best model" ? ' style="font-size:16px;font-family:inherit"' : ""}>${v}</div></div>`).join("");
-  $("modelNote").textContent = "Tested on " + m.test_rows + " rows the model had never seen. Cross-validation: " +
+  $("modelNote").textContent = "Tested on " + m.test_rows + " rows the model had never seen (" + (m.tested_on || "random rows") + "). Cross-validation: " +
     Object.entries(m.models || {}).sort((a, b) => b[1] - a[1]).map(([n, v]) => n + " " + v.toFixed(3)).join(", ") + ".";
 
   // shap
@@ -562,6 +567,25 @@ async function loadReport(jobId) {
       </div>`).join("");
   } else {
     $("shapBlock").style.display = "none";
+  }
+
+  // weekly sales forecast
+  const fc = d.forecast;
+  $("forecastBlock").style.display = fc ? "" : "none";
+  if (fc) {
+    $("forecastText").innerHTML = fc.text.map(t => "<div>" + esc(t) + "</div>").join("");
+    $("forecastChart").style.display = fc.history ? "block" : "none";
+  }
+  if (fc && fc.history) {
+    const past = fc.history.map(h => h[1]), top = Math.max(...past, fc.high) || 1, low = Math.min(0, ...past, fc.low);
+    const x = i => 10 + i * 620 / past.length, yy = v => 120 - 110 * (v - low) / (top - low || 1);
+    const last = past.length - 1, next = x(past.length);
+    $("forecastChart").setAttribute("aria-label", "Sales of the last " + past.length + " weeks and the forecast");
+    $("forecastChart").innerHTML =
+      `<polyline points="${past.map((v, i) => x(i) + "," + yy(v)).join(" ")}" fill="none" stroke="#1f8a7a" stroke-width="2"/>` +
+      `<line x1="${x(last)}" y1="${yy(past[last])}" x2="${next}" y2="${yy(fc.forecast)}" stroke="#1f8a7a" stroke-width="2" stroke-dasharray="4 4"/>` +
+      `<line x1="${next}" y1="${yy(fc.low)}" x2="${next}" y2="${yy(fc.high)}" stroke="#1f8a7a" stroke-width="6" stroke-opacity="0.3" stroke-linecap="round"/>` +
+      `<circle cx="${next}" cy="${yy(fc.forecast)}" r="4" fill="#1f8a7a"/>`;
   }
 
   // insights

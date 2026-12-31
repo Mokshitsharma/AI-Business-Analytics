@@ -19,7 +19,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import Ridge
-from sklearn.model_selection import KFold, cross_val_score, train_test_split
+from sklearn.model_selection import TimeSeriesSplit, cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -46,7 +46,7 @@ def read_html(path: Path) -> dict:
     findings = [html.unescape(x) for x in re.findall(r"<li>(.*?)</li>", page)]
     summary = html.unescape(re.search(r'<p class="summary">(.*?)</p>', page, re.DOTALL).group(1))
     unused = re.search(r"<p>Not used: (.*?)\.</p>", page)
-    return {"cells": cells, "bars": bars, "findings": findings, "summary": summary, "unused": re.findall(r"(?:^|, )([\w ]+) \(", unused.group(1)) if unused else []}
+    return {"cells": cells, "bars": bars, "findings": findings, "page": html.unescape(page), "summary": summary, "unused": re.findall(r"(?:^|, )([\w ]+) \(", unused.group(1)) if unused else []}
 
 
 def check_findings(found: list[str], df: pd.DataFrame, target: str) -> None:
@@ -73,6 +73,37 @@ def check_findings(found: list[str], df: pd.DataFrame, target: str) -> None:
             ROWS.append({"figure": "finding not understood", "report": text, "recomputed": "", "verdict": "WRONG"})
 
 
+def check_forecast(page: str, df: pd.DataFrame) -> None:
+    """The next week's sales and the tested error, written again from their description."""
+    lines = df[df["Price"] > 0]
+    day = lines["InvoiceDate"].dt.normalize()
+    week = (lines["Quantity"] * lines["Price"]).groupby(day.dt.to_period("W-SUN")).sum()
+    week = week.reindex(pd.period_range(week.index[0], week.index[-1], freq="W-SUN"), fill_value=0.0)
+    y = list(week[int(day.min().weekday() > 0):len(week) - int(day.max().weekday() < 6)])
+
+    def guess(t: int) -> float:
+        level = sum(y[t - 4:t]) / 4
+        if t < 53:
+            return level
+        before = y[max(0, t - 56):t - 52]
+        return level * min(3.0, max(0.0, y[t - 52] / (sum(before) / len(before)))) ** 0.5
+
+    m = re.search(r"in the week from (\S+): about (\S+), probably between (\S+) and (\S+)\.", page)
+    n = re.search(r"the last (\d+) weeks, the average error was (\S+),.*?the week before \((\S+)\)", page)
+    if not m:
+        compare("Forecast: too few weeks", "A forecast needs at least 16 full weeks" in page, len(y) < 16)
+        return
+    tested = range(max(4, len(y) - 40), len(y))
+    errors = sorted(abs(y[t] - guess(t)) for t in tested)
+    width = errors[min(int(np.ceil((len(errors) + 1) * 0.8)), len(errors)) - 1]
+    last = (day.max() - pd.Timedelta(days=int(day.max().weekday()) + (7 if day.max().weekday() < 6 else 0))).date()
+    compare("Forecast: week", m[1], last + pd.Timedelta(days=7))
+    for label, shown, value in (("sales", m[2], guess(len(y))), ("low", m[3], max(0.0, guess(len(y)) - width) if min(y) >= 0 else guess(len(y)) - width), ("high", m[4], guess(len(y)) + width),
+                                ("average error", n[2], np.mean(errors)), ("error of the week before", n[3], np.mean([abs(y[t] - y[t - 1]) for t in tested]))):
+        compare(f"Forecast: {label}", shown, f"{value:,.0f}")
+    compare("Forecast: tested weeks", n[1], len(errors))
+
+
 def train_again(df: pd.DataFrame, target: str) -> dict:
     X = df.drop(columns=target)
     X = X.drop(columns=[c for c in X if not pd.api.types.is_numeric_dtype(X[c]) and c != "InvoiceDate" and X[c].nunique() > 40])
@@ -92,9 +123,11 @@ def train_again(df: pd.DataFrame, target: str) -> dict:
         "Linear regression": lambda: Ridge(), "Random forest": lambda: RandomForestRegressor(200, min_samples_leaf=2, random_state=42, n_jobs=2),
         "Gradient boosting": lambda: HistGradientBoostingRegressor(max_iter=150, learning_rate=0.06, random_state=42),
     }
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)  # the app's own split, to repeat its figures
+    start = when.sort_values().iloc[int(0.8 * len(when))]  # the app's own split, to repeat its figures: the latest 20%
+    X_train, X_test, y_train, y_test = X[when < start], X[when >= start], y[when < start], y[when >= start]
     some = X_train.sample(min(len(X_train), 20_000), random_state=42)
-    folds = KFold(5, shuffle=True, random_state=42)
+    some = some.loc[when[some.index].sort_values(kind="stable").index]
+    folds = TimeSeriesSplit(5)
     scores = {name: cross_val_score(model(make()), some, y_train[some.index], cv=folds, scoring="r2").mean() for name, make in learners.items()}
     best = max(scores, key=scores.get)
     learner = learners[best]()
@@ -111,7 +144,7 @@ def train_again(df: pd.DataFrame, target: str) -> dict:
     owner = [n if n in X else next(c for c in text if n.startswith(f"{c}_")) for n in effects]
     drivers = effects.T.groupby(owner).sum().T.abs().mean().sort_values(ascending=False)
     return {
-        "best": best, "scores": scores, "test_rows": len(y_test), "r2": 1 - (error**2).sum() / ((y_test - y_test.mean()) ** 2).sum(),
+        "best": best, "scores": scores, "tested_on": f"the latest rows, from {start:%Y-%m-%d} (InvoiceDate)", "test_rows": len(y_test), "r2": 1 - (error**2).sum() / ((y_test - y_test.mean()) ** 2).sum(),
         "rmse": np.sqrt((error**2).mean()), "guess": np.sqrt((guess**2).mean()), "mae": error.abs().mean(), "median": error.abs().median(), "drivers": drivers,
     }
 
@@ -131,6 +164,7 @@ def main(number: str, target: str) -> None:
     texts = [c for c in ("Invoice", "StockCode", "Description", "Country") if df[c].astype(str).nunique() > 40]
     compare("Not used", report["unused"], texts)
     check_findings(report["findings"], df, target)
+    check_forecast(report["page"], df)
 
     again = train_again(df, target)
     f3 = "{:,.3f}".format
@@ -139,6 +173,7 @@ def main(number: str, target: str) -> None:
     compare("Typical error (RMSE)", cells["Typical error (RMSE)"], f3(again["rmse"]))
     compare("Typical error when always guessing the average", cells["Typical error when always guessing the average"], f3(again["guess"]))
     compare("Rows used for the test", cells["Rows used for the test"], again["test_rows"])
+    compare("Tested on", cells["Tested on"], again["tested_on"])
     if (label := "Half of the errors are smaller than") in cells:  # added after the first check
         compare(label, cells[label], f3(again["median"]))
     for name, score in again["scores"].items():
@@ -148,7 +183,7 @@ def main(number: str, target: str) -> None:
     for name, width in report["bars"]:
         compare(f"Driver bar, {name}", width, round(60 * drivers[name] / drivers.iloc[0], 1))
     first = report["summary"].splitlines()[0]
-    compare("Summary, first line", first, f"{again['best']} was the best of 3 models. It explains {max(again['r2'], 0):.0%} of the differences in {target} on {again['test_rows']} rows it had never seen.")
+    compare("Summary, first line", first, f"{again['best']} was the best of 3 models. It explains {max(again['r2'], 0):.0%} of the differences in {target} on {again['test_rows']} rows it had never seen ({again['tested_on']}).")
     if m := re.search(r"most linked with .+: (.+)\.", report["summary"]):
         compare("Summary, main drivers", m[1], ", ".join(drivers.index[:3]))
     bullets = [line[2:] for line in report["summary"].splitlines() if line.startswith("• ")]

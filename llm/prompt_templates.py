@@ -7,6 +7,7 @@ def build_summary_prompt(report: dict) -> str:
         "metrics": report["metrics"],
         "drivers": dict(list(report["explanations"].get("global_importance", {}).items())[:6]),
         "insights": report["insights"],
+        "sales_forecast": (report.get("forecast") or {}).get("text"),
         "data_quality": report["eda"]["data_quality"],
     }
     return f"""You are a business analyst writing for a manager with no data background.

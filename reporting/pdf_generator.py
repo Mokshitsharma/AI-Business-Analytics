@@ -9,7 +9,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
 LABELS = {
     "best_model": "Best model", "accuracy": "Accuracy", "baseline_accuracy": "Accuracy when always guessing the most common answer",
     "f1_score": "F1 (weighted)", "roc_auc": "ROC-AUC", "r2_score": "R²", "rmse": "Typical error (RMSE)", "median_error": "Half of the errors are smaller than",
-    "baseline_rmse": "Typical error when always guessing the average", "test_rows": "Rows used for the test",
+    "baseline_rmse": "Typical error when always guessing the average", "test_rows": "Rows used for the test", "tested_on": "Tested on",
 }
 
 
@@ -48,6 +48,11 @@ class PDFReportGenerator:
                 chart.add(String(0, y + 4, name.encode("cp1252", "replace").decode("cp1252")[:30], fontSize=9))
                 chart.add(Rect(170, y + 2, 260 * value / top, 10, fillColor=HexColor("#1f8a7a"), strokeWidth=0))
             story.append(chart)
+
+        if report.get("forecast"):
+            add("Sales next week", "Heading2")
+            for line in report["forecast"]["text"]:
+                add(line)
 
         for kind, items in report["insights"].items():
             if items:

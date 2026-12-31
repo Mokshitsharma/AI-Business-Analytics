@@ -7,8 +7,8 @@ Against a 4-week average the gain is 8.4%, and its interval (-35.0% to 35.7%) in
 **App reports: every checked figure is calculated correctly, but the app could not take the raw file**, and its headline
 R² does not hold for future orders. See "Report check".
 
-The app has no weekly forecast. The forecaster tested here is in `evaluation/forecast.py`. It is not in the app, and
-this result says nothing about the app's own models except that they lost (see "Method").
+Since this test, the method is in the app (`core/forecast/weekly.py`), and tables with dates are tested on their latest rows.
+See "Added after the final run". The 12-week result was not repeated on new data and is unchanged.
 
 ## Run it again
 
@@ -144,7 +144,7 @@ Each figure is in `evaluation/results/report_check.csv`. "Before" is the app at 
 two figures in a saved report were changed by hand; both were reported as wrong. The only wrong figure found in the app is
 the row count of the workbook, above.
 
-The scores repeat the app's own random split, so "right" means calculated as described, not useful:
+In this first check the scores repeat the app's random split, used until then, so "right" means calculated as described, not useful:
 
 - **The headline R² is not stable and does not hold for later orders.** Part 1 says "explains 37%". Other random choices of
   test rows give 0.283 to 0.524, and training on the first 80% of the time and testing on the last 20% gives **-0.064**,
@@ -171,11 +171,37 @@ The forest change costs or gains accuracy depending on the part: for Quantity, R
 from 6.9 to 7.9. Times were measured while other jobs used the same 4 cores.
 The raw workbook is still refused, because it is over the plan limit of 500,000 rows.
 
-## Top 3 fixes still to do
+### Added after the final run
 
-1. **Test on later rows when the table has dates**, instead of random rows, in `core/models/trainer.py`. Today's headline can
-   be the opposite of the truth for the future.
-2. **Add a weekly forecast to the app**: a sales column (quantity x price), cancellation handling, and the method above. No
-   part of the app forecasts sales today.
-3. **Take files over 500,000 rows**, for example by adding them up per week first, and treat ID columns such as Customer ID as
+**1. Test on later rows.** If the table has a date column, the latest 20% of the rows are the test, and cross-validation also goes
+forward in time. Random rows are used only without dates, or when the dates give no fair test; the report says which it was.
+The three parts again (R² on the test rows):
+
+| Part, target | Random rows, before | Latest rows, now |
+|---|---:|---:|
+| 1, Quantity | 0.366 | -0.017 |
+| 2, Quantity | -0.055 | 0.003 |
+| 3, Quantity | 0.095 | 0.000 |
+| 1, Price | 0.010 | -0.110 |
+| 2, Price | 0.002 | -0.001 |
+| 3, Price | 0.090 | -0.002 |
+
+So the app now says that these columns do not predict later order lines of this shop. That is the honest answer.
+
+**2. Weekly sales forecast.** The report, the web page and the PDF show next week's sales, a range, and how the method did on up to
+40 earlier weeks of the same file. The app finds a date column and a sales column, or quantity and price, by name; cancellations with a
+negative quantity are subtracted in their week, half weeks are left out, and at least 16 full weeks are needed.
+
+- It is the tested method, not a copy: `evaluation/forecast.py` imports it from the app, and `eval_real_data.py final` gives the recorded result.
+- The app cannot know which stock codes are postage or fees, so its weekly sales include them (week of 2011-11-28: £318,903, against £306,115 above).
+- On the whole workbook the average error over the last 40 weeks is 32,234, 20% less than "same as last week". These weeks were
+  used for tuning and for the final test, so this checks the app and is not a new result.
+- The range covers 80% of the tested weeks, not 95%.
+- In part 2, which has less than a year of history, the method is **not** better than last week (48,082 against 42,062), and the report says "Do not rely on it".
+
+**All figures checked again:** 48 in each of the six reports, 288 in total, 0 wrong (`evaluation/results/report_check_latest_rows.csv`).
+
+## Top fixes still to do
+
+1. **Take files over 500,000 rows**, for example by adding them up per week first, and treat ID columns such as Customer ID as
    labels, not numbers.

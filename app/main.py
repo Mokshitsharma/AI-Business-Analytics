@@ -97,6 +97,11 @@ if uploaded_file is not None:
                 st.subheader("📊 Metrics")
                 st.json(report_data.get("metrics", {}))
 
+                if report_data.get("forecast"):
+                    st.subheader("📈 Sales next week")
+                    for line in report_data["forecast"]["text"]:
+                        st.write(line)
+
                 st.subheader("💡 Insights")
                 st.json(report_data.get("insights", {}))
 

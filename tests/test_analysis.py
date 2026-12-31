@@ -111,6 +111,37 @@ def test_trees_of_a_big_forest_stay_small_enough_to_explain(shop, monkeypatch):
     assert model.max_samples == 100 and all(tree.tree_.weighted_n_node_samples[0] == 100 for tree in model.estimators_)
 
 
+def test_rows_with_dates_are_tested_on_the_latest_ones(shop):
+    X, when = shop[["visits", "noise"]], pd.to_datetime(shop["date"]).sample(frac=1, random_state=3).set_axis(range(400)).rename("date")
+    y = pd.Series(np.where(when >= when.sort_values().iloc[320], 500.0, 100.0) + shop["visits"])  # everything changes at the end
+    result = ModelTrainer().train(X, y, when)
+    start = when.sort_values().iloc[320]
+    assert (when[result["X_test"].index] >= start).all() and result["metrics"]["test_rows"] == 80
+    assert result["metrics"]["tested_on"] == f"the latest rows, from {start:%Y-%m-%d} (date)"
+    assert result["metrics"]["r2_score"] < 0 < ModelTrainer().train(X, y)["metrics"]["rmse"]  # the change is not hidden
+    y2 = y.copy()
+    y2[when >= start] = -1e6  # later rows must not reach the choice of the model or the model
+    again = ModelTrainer().train(X, y2, when)
+    assert again["metrics"]["models"] == result["metrics"]["models"] and (again["predicted"] == result["predicted"]).all()
+
+
+@pytest.mark.parametrize("dates", ["one day", "half empty", "event only at the end"])
+def test_random_rows_when_the_dates_give_no_fair_test(shop, dates):
+    when, y = pd.to_datetime(shop["date"]), shop["amount"]
+    if dates == "one day":
+        when = pd.Series(when[0], index=when.index)
+    elif dates == "half empty":
+        when = when.where(when.index % 2 == 0)
+    else:
+        y = pd.Series(np.where(shop.index >= 330, "yes", "no"))
+    assert ModelTrainer().train(shop[["visits", "noise"]], y, when.rename("date"))["metrics"]["tested_on"] == "random rows"
+
+
+def test_dated_classification_through_the_pipeline(shop):
+    m = Pipeline().run(shop.drop(columns="amount"), "bought")["report"]["metrics"]
+    assert m["tested_on"].startswith("the latest rows, from 2025-11") and np.isfinite(m["cv_score"])
+
+
 def test_one_huge_miss_does_not_hide_the_usual_error(shop):
     shop.loc[::40, "amount"] = 50_000
     m = ModelTrainer().train(shop[["visits", "noise"]], shop["amount"])["metrics"]

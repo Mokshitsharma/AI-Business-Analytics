@@ -17,4 +17,4 @@ that the pipeline finds the patterns that were put in; they say nothing about a 
 
 - SHAP shows what the model uses. It does not prove a cause.
 - The queue runs inside one server process. Several servers would need a shared database and queue.
-- Time series are tested on random rows, not on the future. A forecast needs a split by date.
+- The numbers above are from random test rows. Since then, tables with dates are tested on their latest rows.

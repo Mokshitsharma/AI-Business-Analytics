@@ -214,7 +214,7 @@ three core screens.
 - [ ] Team workspaces: shared history, roles, seat-based billing.
 - [ ] Full public API with SDKs (Python first).
 - [ ] Swap `google.generativeai` → `google.genai` (current package is
-  end-of-life); make the LLM provider pluggable (Gemini / Claude / OpenAI).
+  end-of-life); make the LLM provider pluggable (Gemini / OpenAI / others).
 
 ---
 
@@ -245,7 +245,7 @@ Ordered. These are the concrete next changes.
 
 - Hosting provider: Render vs Railway vs Fly — decide before Phase 3.
 - Managed queue vs self-run (Celery/RQ) — depends on provider.
-- LLM provider for GA — Gemini (cheap) vs Claude/GPT (quality); pluggable either way.
+- LLM provider for GA — Gemini (cheap) vs a larger model (quality); pluggable either way.
 - Do we keep the Streamlit app, or retire it once the web UI has history + auth?
 - Free-tier limits — are 1 analysis/month and 1,000 rows too tight? Revisit after beta.
 - Data residency / compliance — needed before enterprise customers.
