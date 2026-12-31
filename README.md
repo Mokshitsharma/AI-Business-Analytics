@@ -18,6 +18,13 @@
 [**Research notes**](docs/RESEARCH_NOTES.md)
 <!-- /headline -->
 
+## Tested on real data
+
+1,067,371 rows of real shop sales ([UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii)). Over 12 unseen weeks, the weekly forecast's error was
+**24.3% lower than repeating last week's sales** (95% interval 8.8 to 35.7%). Against a 4-week average, the 8.4% gain is not conclusive.
+
+[Full report](docs/REAL_DATA_EVAL.md)
+
 ## Problem statement
 
 Small businesses collect data in spreadsheets but rarely have a data scientist. Turning a CSV into a cleaned
